@@ -384,3 +384,10 @@ sub { line-height: 0; font-size: .74em }
   h1 img { width: 26px }
   .transport .speed button { min-width: 19px; padding-inline: 2px }
 }
+@media(min-width: 345px) and (max-width: 365px) {
+  .transport .speed button { min-width: 24px; padding-inline: 3px }
+}
+@media(max-width: 344px) {
+  .transport .speed button { font-size: 10px; min-width: 21px }
+  nav button { width: 30px !important }
+}

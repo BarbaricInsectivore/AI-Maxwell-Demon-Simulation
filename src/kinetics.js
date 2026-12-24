@@ -45,7 +45,12 @@ export function collide(a, b) {
 }
 
 function initialGas(n, temperature, diameter, random) {
-  const normal = () => Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random())
+  // Round only the initial normal draws. Tiny differences between engines'
+  // implementations of log and cos otherwise grow rapidly after impacts.
+  const normal = () => {
+    const z = Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random())
+    return Math.round(z * 1e10) / 1e10
+  }
   const particles = []
   for (let side = 0; side < 2; side++) {
     let sum = 0

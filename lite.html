@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6fa">
+  <title>Long runs · Maxwell’s Demon</title>
+  <link rel="icon" href="./assets/demon.svg">
+  <link rel="stylesheet" href="./lite.css">
+  <script type="module" src="./src/lite.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1><img src="./assets/demon.svg" width="37" height="37" alt="">Maxwell’s Demon</h1>
+      <a href="./index.html">← Full lab</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <h2>Long runs</h2>
+      <button id="export">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></svg>
+        Export CSV
+      </button>
+    </div>
+    <section class="panel" aria-label="Experiment controls">
+      <div class="transport">
+        <div class="clock">
+          <span id="status" role="status">Starting</span>
+          <span id="time">0.000 ns</span>
+        </div>
+        <div class="segments" role="group" aria-label="Run speed">
+          <button aria-pressed="true" id="ten" title="400 ps per second">10×</button>
+          <button aria-pressed="false" id="max" title="As fast as this device allows">Max</button>
+        </div>
+        <button id="play" class="primary">Pause</button>
+        <button id="reset" title="Start over from 300 K with the selected seed">Reset</button>
+      </div>
+      <div class="settings">
+        <label>Gate
+          <select id="mode"><option value="demon">Demon</option><option value="open">Open</option><option value="closed">Closed</option></select>
+        </label>
+        <label>Speed threshold
+          <span class="field"><input id="threshold" type="number" min="200" max="650" step="10" required value="340"><span>m/s</span></span>
+        </label>
+        <label>Stop at
+          <span class="field"><input id="stop" type="number" placeholder="No limit" min="0.001" max="10000000" step="0.001"><span>ns</span></span>
+        </label>
+        <label>Seed on reset
+          <input id="seed" type="number" min="0" max="4294967295" value="42" required>
+        </label>
+      </div>
+    </section>
+    <div class="legend"><span>Chamber A</span><span>Chamber B</span></div>
+    <div class="charts">
+      <section class="panel">
+        <div class="chart-title">
+          <h3>Temperature <small>(K)</small></h3>
+          <label><input id="log" type="checkbox"> Log scale</label>
+        </div>
+        <div class="values"><span id="ta" aria-label="Temperature A">—</span><span id="tb" aria-label="Temperature B">—</span></div>
+        <canvas id="temperature" role="img" aria-label="Chamber temperatures over time"></canvas>
+      </section>
+      <section class="panel">
+        <h3>Particle count</h3>
+        <div class="values"><span id="na" aria-label="Particles A">—</span><span id="nb" aria-label="Particles B">—</span></div>
+        <canvas id="counts" role="img" aria-label="Particle counts over time"></canvas>
+      </section>
+    </div>
+    <p id="few" hidden>One chamber has fewer than ten disks. Its temperature reports the mean kinetic energy of those disks and can fluctuate sharply. An empty chamber has no temperature.</p>
+    <footer>
+      <p id="interval">Sample interval · 0.1 ns</p>
+      <p>10× advances 0.4 ns per second. Max runs as fast as possible.</p>
+    </footer>
+    <details>
+      <summary>How long runs work</summary>
+      <p>The simulation uses the full lab’s 320 elastic disks and starts at 300 K. In Demon mode fast disks can pass to B and slow disks to A. Select the same seed and threshold to repeat a run.</p>
+      <p>Use the log scale to compare widely separated temperatures. The clock and four readings are sampled every 0.1 ns. At 4,096 samples, the interval doubles and every other point is kept. Each collision is still resolved. The CSV includes the retained samples and current state.</p>
+      <p>Set a stop time before choosing Max for a fixed-duration run. For unattended experiments, use the command-line runner described in the project README. Browsers can suspend background tabs.</p>
+    </details>
+  </main>
+</body>
+</html>
