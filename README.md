@@ -51,6 +51,10 @@ node scripts/long-run.js --ns 1000 --sample-ps 100 --threshold 340 --seed 42 --m
 
 This command records 1 µs of simulated time in 10,001 rows including the initial state. The columns are `time_ps,temp_a_K,temp_b_K,n_a,n_b`. Repeat with `--mode open` and `--mode closed` for controls. Use different seeds to compare trajectories. At very small populations the temperature is a kinetic-energy statistic for a few disks. An empty chamber has a blank temperature.
 
+## Can one particle keep nearly all the energy?
+
+The [research note and data](research/demon-limit/README.md) test this question across six seeds, four speed cutoffs and three system sizes. In a 10 µs run at 340 m/s, the hot chamber reached one disk eight times. Seven times another disk joined it. The [mathematical note](research/demon-limit/limit.pdf) gives a Lyapunov function, a sufficient condition for permanent isolation and the limits of that argument.
+
 ## Validation
 
 The browser and command line run the [same experiments](src/checks.js). The following results come from the seeded reference suite. The live checks report the current run separately.
