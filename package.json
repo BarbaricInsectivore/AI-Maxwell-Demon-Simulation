@@ -1,0 +1,13 @@
+{
+  "name": "maxwell-demon-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive kinetic theory experiment with live thermodynamic diagnostics",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8000 --bind 127.0.0.1",
+    "test": "node --test",
+    "verify": "node scripts/verify.js"
+  },
+  "engines": { "node": ">=22" }
+}
