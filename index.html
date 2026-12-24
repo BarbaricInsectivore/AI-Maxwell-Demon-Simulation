@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6fa">
+  <title>Maxwell’s Demon · Interactive thermodynamics lab</title>
+  <meta name="description" content="Control Maxwell’s demon, track temperature, pressure and free energy, and test the laws of thermodynamics in an interactive gas simulation.">
+  <link rel="icon" href="./assets/demon.svg">
+  <link rel="preload" href="./assets/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap">
+      <h1><img src="./assets/demon.svg" width="39" height="39" alt="">Maxwell’s Demon</h1>
+      <nav aria-label="Experiment tools">
+        <button id="guide" class="plain" aria-label="How it works"><i data-icon="book"></i><span>How it works</span></button>
+        <button id="export" class="outline" aria-label="Export data as CSV"><i data-icon="download"></i><span>Export data</span></button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>This simulation needs JavaScript. Enable it and reload the page.</noscript>
+    <div class="experiment">
+      <section class="card simulation" id="simulation" aria-label="Gas simulation">
+        <div class="scene">
+          <div class="scene-head">
+            <div class="chamber a">Chamber A <strong id="temp-a"></strong></div>
+            <div class="clock" title="Simulated time"><i data-icon="timer"></i><span id="time"></span></div>
+            <div class="chamber b">Chamber B <strong id="temp-b"></strong></div>
+          </div>
+          <div class="tank">
+            <canvas id="particles" aria-label="Projection of the gas particles and sorting gate" role="img"></canvas>
+          </div>
+          <div class="scene-foot">
+            <span id="count-a"></span>
+            <div class="legend">
+              <span><b class="trail slow"></b>Slow<span class="long">&nbsp;particles</span></span>
+              <span><b class="trail fast"></b>Fast<span class="long">&nbsp;particles</span></span>
+            </div>
+            <span id="count-b"></span>
+          </div>
+        </div>
+        <div class="transport">
+          <div class="group">
+            <button id="play" class="primary" title="Play or pause (Space)"></button>
+            <button id="step" class="square outline" aria-label="Step forward 10 ps" title="Step forward 10 ps (Right arrow)"><i data-icon="step"></i></button>
+            <button id="reset" class="square outline" aria-label="Reset simulation" title="Reset to time zero (R)"><i data-icon="reset"></i></button>
+          </div>
+          <div class="speed">
+            <span>Speed</span>
+            <div class="segments" role="group" aria-label="Playback speed" id="speeds">
+              <button data-speed="0.5">0.5×</button>
+              <button data-speed="1" aria-pressed="true">1×</button>
+              <button data-speed="2">2×</button>
+              <button data-speed="5">5×</button>
+            </div>
+          </div>
+          <button class="plain square" id="expand" title="Expand simulation (F)" aria-label="Expand simulation"><i data-icon="expand"></i></button>
+        </div>
+      </section>
+
+      <aside>
+        <section class="card control-panel">
+          <h2><i data-icon="sliders"></i>Demon controls</h2>
+          <div id="modes" class="segments" role="group" aria-label="Gate mode">
+            <button data-mode="demon" aria-pressed="true"><i data-icon="demon"></i>Demon</button>
+            <button data-mode="open"><i data-icon="unlock"></i>Open</button>
+            <button data-mode="closed"><i data-icon="lock"></i>Closed</button>
+          </div>
+          <p class="hint" id="mode-hint"></p>
+          <div class="line slider-label">
+            <label for="threshold">Speed threshold</label>
+            <output for="threshold" id="threshold-label"></output>
+          </div>
+          <input id="threshold" type="range" min="200" max="650" step="10" value="400">
+          <label class="line toggle">Particle trails<input id="trails" type="checkbox" role="switch" checked></label>
+        </section>
+
+        <section class="card diagnostics">
+          <h2><i data-icon="shield"></i>Thermodynamic checks</h2>
+          <div id="checks"></div>
+        </section>
+      </aside>
+    </div>
+    <section class="graphs" aria-label="Time series">
+      <div class="line graph-head">
+        <h2>Live graphs</h2>
+        <div class="key"><span><b class="dot blue"></b>Chamber A</span><span><b class="dot red"></b>Chamber B</span><span><b class="dot purple"></b>Total</span></div>
+        <label class="range">
+          <i data-icon="clock"></i>
+          <select id="window" aria-label="Graph time window">
+            <option value="0">All time</option>
+            <option value="1">Last 1 ns</option>
+            <option value="5">Last 5 ns</option>
+            <option value="10">Last 10 ns</option>
+          </select>
+          <i data-icon="down"></i>
+        </label>
+      </div>
+      <div class="charts"></div>
+    </section>
+  </main>
+
+  <dialog id="modal" aria-labelledby="modal-title">
+    <div class="modal-head line">
+      <h2 id="modal-title"></h2>
+      <button id="close" class="plain square" aria-label="Close"><i data-icon="close"></i></button>
+    </div>
+    <div id="contents"></div>
+  </dialog>
+</body>
+</html>
