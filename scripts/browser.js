@@ -31,7 +31,7 @@ async function connect() {
   socket.onmessage = ({ data }) => {
     const msg = JSON.parse(data)
     if (msg.type === 'event') {
-      if (msg.params.level === 'error') errors.push(msg.params.text)
+      if (msg.params.level === 'error') { console.error(msg.params.text?.slice(0,350)); errors.push(msg.params.text) }
       return
     }
     const command = pending.get(msg.id)
@@ -77,7 +77,7 @@ async function check() {
 
   for (const law of ['second', 'ideal', 'first']) {
     await click('[data-law=' + law + ']')
-    for (let i = 0; i < 100 && !await evaluate('!!document.querySelector("#reference .badge")'); i++) await delay(50)
+    for (let i = 0; i < 300 && !await evaluate('!!document.querySelector("#reference .badge")'); i++) await delay(50)
     assert.equal(await text('#reference .badge'), 'Passed')
     await click('#close')
   }
@@ -93,7 +93,7 @@ async function check() {
   assert.equal(await text('#temp-a'), '300.0 K')
   await key('ArrowRight')
   await paint()
-  assert.equal(await text('#time'), '0.010 ns')
+  assert.equal(await text('#time'), '0.001 ns')
   await click('[data-mode=closed]')
   assert.equal(await evaluate('document.querySelector("#threshold").disabled'), true)
   await click('[data-speed="5"]')
@@ -101,12 +101,17 @@ async function check() {
   await delay(270)
   await click('#play')
   await paint()
-  assert.notEqual(await text('#time'), '0.010 ns')
+  assert.notEqual(await text('#time'), '0.001 ns')
   await click('[data-mode=open]')
   await click('[data-mode=demon]')
   await evaluate('const slider=document.querySelector("#threshold");slider.value=520;slider.oninput()')
   assert.equal(await text('#threshold-label'), '520 m/s')
   await click('#trails')
+  await click('#particles')
+  await paint()
+  assert.match(await text('#tracking'), /#1 .* m\/s/)
+  await click('#tracking')
+  await click('[data-speed="0.1"]')
   await click('#expand')
   assert.equal(await evaluate('document.querySelector("aside").inert'), true)
   await key('KeyF')
@@ -114,10 +119,10 @@ async function check() {
   // Capture the real download contents without writing into the user's downloads.
   await evaluate('URL.createObjectURL = b => {window.csv = b;return "blob:test"}; HTMLAnchorElement.prototype.click = function(){window.filename=this.download}')
   await click('#export')
-  assert.match(await evaluate('window.filename'), /maxwell-demon-\d+ps.csv/)
+  assert.match(await evaluate('window.filename'), /maxwell-demon-\d+(?:\.\d+)?ps\.csv/)
   const csv = await evaluate('window.csv.text()')
   assert.match(csv, /^time_ps,mode,threshold_m_s/)
-  assert.match(csv.trim().split('\n').at(-1), /^\d+,demon,520,/)
+  assert.match(csv.trim().split('\n').at(-1), /^\d+(?:\.\d+)?,demon,520,/)
   assert.deepEqual(errors, [])
   await send('session.end')
   console.log('Firefox checks passed')

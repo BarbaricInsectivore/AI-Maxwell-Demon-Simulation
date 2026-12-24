@@ -30,13 +30,13 @@ export class History {
       'pressure_a_Pa', 'pressure_b_Pa', 'energy_a_J', 'energy_b_J', 'energy_J',
       'delta_free_energy_J', 'delta_gas_entropy_kB', 'delta_bath_entropy_kB',
       'delta_net_entropy_kB', 'reset_work_J', 'decisions', 'crossings', 'wall_pressure_Pa',
-      'PV_over_NkT', 'relative_energy_drift', 'seed'
+      'contact_pressure_Pa', 'kinetic_PV_over_NkT', 'relative_energy_drift', 'seed'
     ]
     const lines = this.rows.map(s => [
       s.ticks, s.mode, s.threshold, s.a.n, s.b.n, s.a.temperature, s.b.temperature,
       s.a.pressure, s.b.pressure, s.a.energy, s.b.energy, s.energy, s.freeEnergy,
       s.gasEntropy, s.bathEntropy, s.netEntropy, s.resetWork, s.decisions, s.passed,
-      s.wallPressure, s.ratio, s.drift, this.box.seed
+      s.wallPressure, s.contactPressure, s.ratio, s.drift, this.box.seed
     ].join(','))
     return [columns.join(','), ...lines].join('\r\n') + '\r\n'
   }

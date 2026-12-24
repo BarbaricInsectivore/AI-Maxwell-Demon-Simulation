@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { Gas, K, MASS, VOLUME, sample } from '../src/gas.js'
+import { Gas, VOLUME, sample } from '../src/gas.js'
+import { K, MASS } from '../src/kinetics.js'
 import { History } from '../src/history.js'
 
 test('the CSV retains changes, regular samples and the endpoint without duplicate ticks', () => {
@@ -36,11 +37,11 @@ test('known temperatures give the analytic entropy of mixing and energy availabl
   const box = new Gas({ count: 2 })
   // Two equal populations at T₀/2 and 3T₀/2 with the same total energy as the initial state.
   for (const [i, p] of box.particles.entries()) {
-    p.vx = Math.sqrt(3 * K * (0.5 + i) * box.bath / MASS)
-    p.vy = p.vz = 0
+    p.vx = Math.sqrt(2 * K * (0.5 + i) * box.bath / MASS)
+    p.vy = 0
   }
   const s = sample(box)
-  const mixingEntropy = 1.5 * Math.log(4/3)
+  const mixingEntropy = Math.log(4/3)
   assert.ok(Math.abs(s.gasEntropy + mixingEntropy) < 1e-12)
   assert.ok(Math.abs(s.freeEnergy / (box.bath * K) - mixingEntropy) < 1e-12)
   assert.ok(Math.abs(s.a.pressure * VOLUME / (K * box.bath) - 1) < 1e-12)
@@ -48,7 +49,7 @@ test('known temperatures give the analytic entropy of mixing and energy availabl
 
 test('an empty chamber has zero pressure and no assigned temperature', () => {
   const box = new Gas()
-  for (const p of box.particles) p.x = 0
+  for (const p of box.particles) p.left = true
   const s = sample(box)
   assert.equal(s.b.n, 0)
   assert.equal(s.b.temperature, null)

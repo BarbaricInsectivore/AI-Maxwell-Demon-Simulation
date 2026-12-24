@@ -361,3 +361,26 @@ sub { line-height: 0; font-size: .74em }
   #checks button { min-height: 38px }
   #checks { margin-top: 4px }
 }
+
+.lite-link {
+  color: var(--violet); font-size: 13px; font-weight: 630; background: #f1effe;
+  text-decoration: none; border-radius: 8px; padding: 9px 13px;
+}
+.lite-link:hover { background: #e8e2ff }
+#particles { cursor: crosshair }
+#tracking { color: #ffde78; font-size: 13px; padding: 5px; }
+#tracking[hidden], .legend[hidden] { display: none }
+@media(max-width: 745px) {
+  .lite-link { padding: 9px 7px }
+  #tracking { font-size: 11px }
+}
+@media(max-width: 580px) {
+  .transport .speed button { min-width: 24px; padding-inline: 4px }
+  .transport .speed { font-size: 11px }
+  #tracking { white-space: normal }
+}
+@media(max-width: 365px) {
+  h1 { font-size: 16px }
+  h1 img { width: 26px }
+  .transport .speed button { min-width: 19px; padding-inline: 2px }
+}

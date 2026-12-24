@@ -30,7 +30,7 @@ export async function verify(betweenTrials = () => {}) {
   for (const count of [160, 320, 480]) {
     for (const temperature of [200, 300, 450]) {
       await betweenTrials()
-      const box = new Gas({ seed: count + temperature, count, temperature, mode: 'closed' })
+      const box = new Gas({ seed: count + temperature, count, temperature, diameter: 0, mode: 'closed' })
       box.advance(2000)
       const { wallPressure, ratio } = measure(box)
       sweep.push({ count, temperature, wallPressure, ratio })

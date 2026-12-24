@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { Gas, sample, scatter, speed, allows, K, MASS, VOLUME, WIDTH, HEIGHT, DEPTH, DT } from '../src/gas.js'
+import { Gas, sample, VOLUME } from '../src/gas.js'
+import { Dynamics, speed, xAt, yAt, allows, K, MASS, WIDTH, HEIGHT, DIAMETER, DT } from '../src/kinetics.js'
 import { liveChecks, verify } from '../src/checks.js'
 
 const close = (a, b, eps = 1e-12) => assert.ok(Math.abs(a - b) <= eps, `${a} vs ${b}`)
@@ -12,7 +13,7 @@ test('initial state has equal populations, prescribed temperature and zero exces
   assert.equal(s.b.n, 120)
   close(s.a.temperature, 410)
   close(s.b.temperature, 410)
-  close(s.energy / (360 * K * 410), 1)
+  close(s.energy / (240 * K * 410), 1)
   close(s.freeEnergy / (K * 410), 0)
   assert.equal(s.ratio, null)
   assert.deepEqual(liveChecks(s), { ideal: 'sampling', first: 'pass', second: 'idle' })
@@ -27,41 +28,72 @@ test('gate rules include the threshold on the fast side only', () => {
   }
 })
 
-test('uses speed in 3D and interpolated crossing position, counts both outcomes', () => {
-  const box = new Gas()
-  const p = { x: WIDTH/2 - 0.1e-9, y: HEIGHT/2, z: DEPTH/2, vx: 200, vy: 0, vz: 380 }
-  box.drift(p)
-  assert.ok(p.x > WIDTH/2)
-  p.vx = -200
-  box.drift(p)
-  assert.ok(p.x > WIDTH/2 && p.vx === 200)
-  assert.equal(box.decisions, 2)
+const disk = (x, y, vx = 0, vy = 0) => ({ x: x*1e-9, y: y*1e-9, vx, vy })
+
+test('a high-speed head-on collision exchanges velocities without tunnelling', () => {
+  const box = new Gas({ initial: [disk(10, 18, 3000), disk(12, 18, -1000)] })
+  const [a, b] = box.particles
+  box.advance(0.3)
+  assert.equal(a.vx, 3000)
+  assert.equal(b.vx, -1000)
+  box.advance(0.7)
+  close(a.vx, -1000)
+  close(b.vx, 3000)
+  close(xAt(a, 1) * 1e9, 10.32)
+  close(xAt(b, 1) * 1e9, 13.68)
+  close(a.contact, 0.33)
+})
+
+test('a glancing collision preserves momentum, energy and tangential motion', () => {
+  const box = new Gas({ initial: [disk(4, 2, 400), disk(6, 2.34)] })
+  box.advance(8)
+  const [a,b] = box.particles
+  close(a.vx + b.vx, 400)
+  close(a.vy + b.vy, 0)
+  close((speed(a)**2 + speed(b)**2) / 400**2, 1)
+  close(a.vx, 100, 1e-9)
+  close(a.vy, -100*Math.sqrt(3), 1e-9)
+  close(b.vx, 300, 1e-9)
+})
+
+test('a near miss and distant particles cannot exchange energy', () => {
+  const box = new Gas({ initial: [disk(4, 2, 400), disk(6, 2.681)] })
+  box.advance(15)
+  assert.equal(box.particles[0].vx, 400)
+  assert.equal(box.particles[1].vx, 0)
+  assert.equal(box.pairMoment, 0)
+})
+
+test('the gate acts at the crossing and a disk at the exit blocks transfer', () => {
+  for (const [velocity, outlet, pass] of [[390, 55, true], [250, 55, false], [390, 50.1, false]]) {
+    const box = new Gas({ initial: [disk(49.8, 18, velocity), disk(outlet,18)] })
+    box.advance(2)
+    assert.equal(box.decisions, 1)
+    assert.equal(box.passed, Number(pass))
+    assert.equal(box.particles[0].left, !pass)
+    assert.equal(box.particles[0].vx, pass ? velocity : -velocity)
+  }
+  const box = new Gas({ initial: [disk(49.8, 11.8, 400, 300), disk(80,18)] })
+  box.advance(1)
   assert.equal(box.passed, 1)
-  const q = { ...p, x: WIDTH/2 - 0.4e-9, y: HEIGHT * 0.33 - 0.1e-9, vx: 500, vy: 250 }
-  box.drift(q)
-  assert.ok(q.x > WIDTH/2)
-  assert.equal(box.decisions, 3)
-  assert.equal(box.passed, 2)
 })
 
-test('multiple wall reflections preserve overshoot and count the correct momentum transfer', () => {
-  const box = new Gas()
-  const p = { x: 0, y: 0, z: 0, vx: -200, vy: -300, vz: -400 }
-  box.drift(p)
-  close(p.x / DT, 200)
-  close(p.y / DT, 300)
-  close(p.z / DT, 400)
-  close(box.wallMoment / (MASS * (200 * WIDTH + 300 * HEIGHT + 400 * DEPTH)), 1)
+test('a solid divider prevents collisions across the barrier', () => {
+  const box = new Gas({ initial: [disk(49.9, 1, 100), disk(50.1,1,-300)] })
+  box.advance(3)
+  assert.equal(box.decisions, 0)
+  assert.equal(box.pairMoment, 0)
+  assert.equal(box.particles[0].vx, -100)
+  assert.equal(box.particles[1].vx, 300)
 })
 
-test('pair scattering conserves all momentum components and kinetic energy', () => {
-  const a = { vx: 210, vy: -65, vz: 32 }, b = { vx: -96, vy: 61, vz: 500 }
-  const before = speed(a)**2 + speed(b)**2
-  scatter(a, b, () => 0.17)
-  close(a.vx + b.vx, 114)
-  close(a.vy + b.vy, -4)
-  close(a.vz + b.vz, 532)
-  close((speed(a)**2 + speed(b)**2) / before, 1)
+test('multiple wall reflections preserve overshoot and transfer momentum', () => {
+  const box = new Gas({ initial: [disk(0,0,-200,-300), disk(70,15)] })
+  box.advance(1)
+  const p = box.particles[0]
+  close(xAt(p, 1) / DT, 200)
+  close(yAt(p, 1) / DT, 300)
+  close(box.wallMoment / (MASS * (200 * WIDTH + 300 * HEIGHT)), 1)
 })
 
 test('changing the control leaves the gas unchanged until a new gate event', () => {
@@ -79,7 +111,7 @@ test('changing the control leaves the gas unchanged until a new gate event', () 
   assert.equal(t.a.n, s.a.n)
   close(t.a.energy / s.a.energy, 1)
   close(t.b.energy / s.b.energy, 1)
-  assert.ok(Math.abs(t.wallPressure * VOLUME / s.energy - 2/3) < 0.01)
+  assert.ok(Math.abs((t.wallPressure - t.contactPressure) * VOLUME / s.energy - 1) < 0.01)
   box.mode = 'open'
   box.advance(5000)
   const u = sample(box)
@@ -106,7 +138,7 @@ test('runs reproduce across different render schedules and remain confined', () 
   b.advance(10000)
   assert.deepEqual(sample(a), sample(b))
   for (const p of a.particles) {
-    assert.ok(p.x >= 0 && p.x <= WIDTH && p.y >= 0 && p.y <= HEIGHT && p.z >= 0 && p.z <= DEPTH)
+    assert.ok(xAt(p,a.ticks) >= 0 && xAt(p,a.ticks) <= WIDTH && yAt(p,a.ticks) >= 0 && yAt(p,a.ticks) <= HEIGHT)
   }
 })
 
@@ -114,4 +146,29 @@ test('wall-pressure sweep, conservation and independent second-law trials', asyn
   const report = await verify()
   assert.deepEqual(report.pass, { ideal: true, first: true, second: true })
   assert.ok(report.gap > 120 && report.finalGap < 50)
+})
+
+test('each contact occurs at one diameter and sampled disks never overlap', () => {
+  const box = new Dynamics({ seed: 519 })
+  let hits = 0
+  box.onPair = (a,b) => {
+    assert.equal(a.left, b.left)
+    close(Math.hypot(a.x-b.x, a.y-b.y) / DIAMETER, 1, 1e-9)
+    hits++
+  }
+  for (let step = 0; step < 60; step++) {
+    box.advance(13)
+    const { particles, ticks } = box
+    for (let i = 0; i < particles.length; i++) {
+      const a = particles[i]
+      for (let j = 0; j < i; j++) {
+        const b = particles[j]
+        if (a.left !== b.left) continue
+        const dx = xAt(a,ticks) - xAt(b,ticks)
+        if (Math.abs(dx) >= DIAMETER) continue
+        assert.ok(Math.hypot(dx, yAt(a,ticks) - yAt(b,ticks)) >= DIAMETER * (1 - 1e-9))
+      }
+    }
+  }
+  assert.ok(hits > 1000)
 })

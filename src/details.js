@@ -1,4 +1,5 @@
-import { VOLUME, K } from './gas.js'
+import { VOLUME } from './gas.js'
+import { K } from './kinetics.js'
 import { liveChecks, LIMITS } from './checks.js'
 import { icon } from './icons.js'
 
@@ -37,15 +38,17 @@ function ideal(s) {
     <td>${(v.wallPressure/1000).toFixed(2)}</td><td>${v.ratio.toFixed(4)}</td></tr>`).join('')
   return {
     equation: 'PV = Nk<sub>B</sub>T',
-    explanation: 'Every outer-wall bounce transfers momentum. The average pressure on the three pairs of walls gives an independent measurement for the full box. Compare it with the pressure predicted from the particle speeds.',
+    explanation: 'Finite disks also transmit momentum at contact. Subtract that measured contribution from the outer-wall pressure to compare the kinetic part with the ideal gas law. Both pressures use the same nominal 10 nm thickness.',
     live: rows([
       ['Pressure from wall impacts', s.ticks ? (s.wallPressure / 1000).toFixed(3) + ' kPa' : '—'],
-      ['Predicted pressure', (expected / 1000).toFixed(3) + ' kPa'],
+      ['Contact contribution', s.ticks ? (s.contactPressure / 1000).toFixed(3) + ' kPa' : '—'],
+      ['Measured kinetic pressure', s.ticks ? ((s.wallPressure-s.contactPressure)/1000).toFixed(3) + ' kPa' : '—'],
+      ['Ideal pressure', (expected / 1000).toFixed(3) + ' kPa'],
       ['PV / Nk<sub>B</sub>T', s.ticks ? s.ratio.toFixed(5) : '—'],
       ['Relative error', s.ticks ? percent(s.ratio - 1) : '—']
     ]),
     criterion: `The live check allows ${percent(LIMITS.ratio)} error after 0.20 ns. The measured pressure averages all impacts since reset, so noise typically falls with time.`,
-    test: report => `<p>Nine sealed boxes run for 2 ns each. The largest relative error is <strong>${percent(report.worstRatioError)}</strong> against a ${percent(LIMITS.benchmarkRatio)} limit.</p>
+    test: report => `<p>Nine sealed boxes run for 2 ns each in the point-particle limit, where the contact contribution vanishes. The largest relative error is <strong>${percent(report.worstRatioError)}</strong> against a ${percent(LIMITS.benchmarkRatio)} limit.</p>
       <table><thead><tr><th>Atoms</th><th>T (K)</th><th>Wall P (kPa)</th><th>PV / Nk<sub>B</sub>T</th></tr></thead>
       <tbody>${table(report)}</tbody></table>`
   }
@@ -105,16 +108,17 @@ export function guide(s) {
     <h3>Try the experiment</h3>
     <ol>
       <li><strong>Reset</strong> to start both chambers at 300 K. The opening view has already run the demon for 1 ns. Reset keeps your controls.</li>
-      <li>In <strong>Demon</strong> mode, the gate lets fast atoms move right and slow atoms move left. Change the threshold to shift the balance. The colors show speed, including motion in depth.</li>
+      <li>In <strong>Demon</strong> mode, the gate lets fast atoms move right and slow atoms move left. Change the threshold to shift the balance. Colors show speed. A brief highlight marks contact.</li>
+      <li>Choose <strong>0.1×</strong> and click a disk to follow its path and read its speed. Click empty space to clear the selection.</li>
       <li>Select <strong>Closed</strong> to trap the energy on each side. Choose <strong>Open</strong> to let the gas mix again through the same opening. Watch the temperatures converge.</li>
       <li>Open a law check to see the calculation and independent trials. Expand any graph for more quantities, including entropy.</li>
     </ol>
     <h3>Inside the box</h3>
-    <p>You’re watching a projection of 320 idealized argon atoms in a 100 × 36 × 10 nm box. The dots are enlarged for visibility. Elastic collisions use random pairs from each chamber. They model thermal mixing without resolving atomic forces.</p>
+    <p>All 320 disks move in one plane. Their centers travel in straight lines until impact. At contact, equal masses exchange velocity along the line joining their centers. They keep the sideways component. The walls reflect disks and a blocked gate exit causes a bounce.</p>
     ${rows([['Current run', (s.ticks/1000).toFixed(3) + ' ns'], ['Gate decisions', s.decisions], ['Crossings in all modes', s.passed],
       ['Reset work', zj(s.resetWork)]])}
     <p>The controller erases one bit per decision. This takes work and heats an external bath. The combined entropy check includes that heat. The check describes a statistical model with an assumed erasure cost.</p>
     <h3>Shortcuts</h3>
-    ${rows([['Play or pause', 'Space'], ['Pause and advance 10 ps', '→'], ['Reset', 'R'], ['Expand or restore', 'F']])}
+    ${rows([['Play or pause', 'Space'], ['Pause and advance 1 ps', '→'], ['Reset', 'R'], ['Expand or restore', 'F']])}
     <p>One second at 1× advances 40 picoseconds. Measurements use nanoseconds (ns), kelvin (K), kilopascals (kPa) and zeptojoules (zJ).</p>`
 }

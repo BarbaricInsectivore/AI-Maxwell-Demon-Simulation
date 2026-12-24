@@ -5,12 +5,12 @@ export const quantities = {
   temperature: {
     title: 'Temperature', unit: 'K', minSpan: 100,
     data: s => [s.a.temperature, s.b.temperature],
-    note: 'The kinetic temperature of each chamber is 2U / (3NkB). A particle carries its kinetic energy across the gate. Sending faster particles right and slower particles left separates the temperatures.'
+    note: 'The kinetic temperature of each chamber is U / (NkB). A particle carries its kinetic energy across the gate. Sending faster particles right and slower particles left separates the temperatures.'
   },
   pressure: {
     title: 'Pressure', unit: 'kPa', minSpan: 10,
     data: s => [s.a.pressure / 1000, s.b.pressure / 1000],
-    note: 'Each curve shows kinetic pressure, 2U / (3V), using the energy and volume of that chamber. The ideal gas check separately measures the pressure of the entire box from wall impacts.'
+    note: 'Each curve shows kinetic pressure, U / V, using the energy and volume of that chamber. Here V is the accessible area times a nominal 10 nm thickness. The ideal gas check separates the effect of finite disk size from the wall measurement.'
   },
   freeEnergy: {
     title: 'Free energy', unit: 'zJ', minSpan: 10,

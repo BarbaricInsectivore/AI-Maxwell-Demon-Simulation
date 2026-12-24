@@ -3,7 +3,8 @@ import { History } from './history.js'
 import { verify } from './checks.js'
 import { guide, lawDetails, laws, referenceDetails, updateChecks } from './details.js'
 import { icon } from './icons.js'
-import { renderScene } from './scene.js'
+import { speed as magnitude } from './kinetics.js'
+import { renderScene, nearest } from './scene.js'
 import { chartBody, Plot, quantities } from './graphs.js'
 
 const $ = selector => document.querySelector(selector)
@@ -26,6 +27,7 @@ let remainder = 0
 let lastTime = performance.now()
 let dirty = true
 const plots = []
+let selected = null
 const latest = () => run.rows.at(-1)
 const invalidate = () => { dirty = true }
 
@@ -118,11 +120,12 @@ setRunning(running)
 $('#play').onclick = () => setRunning(!running)
 $('#step').onclick = () => {
   setRunning(false)
-  run.advance(10)
+  run.advance(1)
   invalidate()
 }
 $('#reset').onclick = () => {
   box = new Gas({ mode: box.mode, threshold: box.threshold })
+  selected = null
   run = new History(box)
   remainder = 0
   lastTime = performance.now()
@@ -186,9 +189,26 @@ document.addEventListener('keydown', e => {
   if ((e.code === 'KeyF' && !e.repeat) || (e.key === 'Escape' && simulation.classList.contains('enlarged'))) enlarge()
 })
 
+const canvas = $('#particles')
+canvas.onclick = event => {
+  const hit = event.detail ? nearest(canvas, box, event.offsetX, event.offsetY) : box.particles[0]
+  selected = hit === selected ? null : hit
+  invalidate()
+}
+canvas.onkeydown = event => {
+  if (event.code === 'Enter') canvas.click()
+}
+$('#tracking').onclick = () => {
+  selected = null
+  invalidate()
+}
+
 function draw() {
   const s = latest()
-  renderScene($('#particles'), box, trails.checked)
+  renderScene($('#particles'), box, trails.checked, selected)
+  $('.legend').hidden = !!selected
+  $('#tracking').hidden = !selected
+  if (selected) $('#tracking').textContent = `#${box.particles.indexOf(selected)+1} · ${magnitude(selected).toFixed(0)} m/s ×`
   for (const side of ['a', 'b']) {
     const chamber = s[side]
     $('#temp-' + side).textContent = chamber.n ? chamber.temperature.toFixed(1) + ' K' : '—'
@@ -206,7 +226,7 @@ function draw() {
 function frame(now) {
   if (running && !modal.open && !document.hidden) {
     remainder += Math.min(100, Math.max(0, now - lastTime)) * .04 * speed
-    const steps = Math.floor(remainder)
+    const steps = Math.floor(remainder * 8) / 8
     if (steps) {
       run.advance(steps)
       remainder -= steps

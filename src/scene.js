@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, DEPTH, OPENING, speed } from './gas.js'
+import { WIDTH, HEIGHT, OPENING, DT, speed, xAt, yAt } from './kinetics.js'
 
 export function context(canvas) {
   const w = canvas.clientWidth, h = canvas.clientHeight
@@ -117,27 +117,68 @@ function gate(ctx, w, h, gas) {
   ctx.restore()
 }
 
-export function renderScene(canvas, gas, trails) {
+// Use the same transformation for centre positions, disk radii and hit tests.
+// Leave room for a radius at the outer walls and both faces of the divider.
+function geometry(w, h, gas) {
+  const rail = w < 530 ? 3 : 4
+  const sx = (w/2 - rail) / (WIDTH/2 + gas.diameter)
+  const sy = h / (HEIGHT + gas.diameter)
+  const rx = sx * gas.diameter / 2
+  const ry = sy * gas.diameter / 2
+  return { sx, sy, rx, ry, gap: 2*(rail + rx) }
+}
+
+export function nearest(canvas, gas, px, py) {
+  const { sx, sy, rx, ry, gap } = geometry(canvas.clientWidth, canvas.clientHeight, gas)
+  let best = 18**2, selection = null
+  for (const p of gas.particles) {
+    const x = rx + sx*xAt(p, gas.ticks) + (p.left ? 0 : gap)
+    const y = ry + sy*yAt(p, gas.ticks)
+    const distance = (px-x)**2 + (py-y)**2
+    if (distance < best) {
+      selection = p
+      best = distance
+    }
+  }
+  return selection
+}
+
+export function renderScene(canvas, gas, trails, selected) {
   const { ctx, w, h } = context(canvas)
   ctx.clearRect(0, 0, w, h)
   grid(ctx, w, h)
-  const scale = Math.min(1.6, Math.sqrt(w * h / 235000))
-  const unit = Math.max(.63, scale)
+  const { sx, sy, rx, ry, gap } = geometry(w, h, gas)
+  let marker
   for (const p of gas.particles) {
-    const x = w * p.x / WIDTH
-    const y = h * p.y / HEIGHT
-    const r = (2.6 + 1.1 * p.z / DEPTH) * unit
+    const x = rx + sx*xAt(p, gas.ticks) + (p.left ? 0 : gap)
+    const y = ry + sy*yAt(p, gas.ticks)
     const sprite = speed(p) >= gas.threshold ? orange : blue
     if (trails) {
-      const vx = p.vx * w / WIDTH, vy = p.vy * h / HEIGHT
-      const length = Math.min(36 * unit, Math.sqrt(vx * vx + vy * vy) * 5.5e-12)
+      const vx = p.vx * sx, vy = p.vy * sy
+      const age = Math.min(5.5, gas.ticks - p.turn) * DT
+      const length = Math.min(12 * rx, Math.sqrt(vx*vx + vy*vy) * age)
       ctx.save()
       ctx.translate(x, y)
       ctx.rotate(Math.atan2(vy, vx))
-      ctx.drawImage(sprite.tail, -length, -r * .87, length, r * 1.74)
+      ctx.drawImage(sprite.tail, -length, -ry*.87, length, ry*1.74)
       ctx.restore()
     }
-    ctx.drawImage(sprite.head, x - 3*r, y - 3*r, 6*r, 6*r)
+    ctx.drawImage(sprite.head, x - 3*rx, y - 3*ry, 6*rx, 6*ry)
+    const flash = 1 - (gas.ticks - p.contact) / 1.6
+    if (flash > 0) {
+      ctx.fillStyle = `rgba(255,255,255,${flash*.85})`
+      ctx.beginPath()
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI*2)
+      ctx.fill()
+    }
+    if (p === selected) marker = { x, y }
   }
   gate(ctx, w, h, gas)
+  if (marker) {
+    ctx.strokeStyle = '#ffde78'
+    ctx.lineWidth = 1.7
+    ctx.beginPath()
+    ctx.arc(marker.x, marker.y, Math.max(rx, ry) + 5, 0, 2*Math.PI)
+    ctx.stroke()
+  }
 }

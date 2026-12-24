@@ -32,7 +32,7 @@
             <div class="chamber b">Chamber B <strong id="temp-b"></strong></div>
           </div>
           <div class="tank">
-            <canvas id="particles" aria-label="Projection of the gas particles and sorting gate" role="img"></canvas>
+            <canvas id="particles" aria-label="Select a disk to follow its collisions" title="Click a disk to follow it" tabindex="0" role="button"></canvas>
           </div>
           <div class="scene-foot">
             <span id="count-a"></span>
@@ -40,18 +40,20 @@
               <span><b class="trail slow"></b>Slow<span class="long">&nbsp;particles</span></span>
               <span><b class="trail fast"></b>Fast<span class="long">&nbsp;particles</span></span>
             </div>
+            <button id="tracking" hidden title="Stop following this disk"></button>
             <span id="count-b"></span>
           </div>
         </div>
         <div class="transport">
           <div class="group">
             <button id="play" class="primary" title="Play or pause (Space)"></button>
-            <button id="step" class="square outline" aria-label="Step forward 10 ps" title="Step forward 10 ps (Right arrow)"><i data-icon="step"></i></button>
+            <button id="step" class="square outline" aria-label="Step forward 1 ps" title="Step forward 1 ps (Right arrow)"><i data-icon="step"></i></button>
             <button id="reset" class="square outline" aria-label="Reset simulation" title="Reset to time zero (R)"><i data-icon="reset"></i></button>
           </div>
           <div class="speed">
             <span>Speed</span>
             <div class="segments" role="group" aria-label="Playback speed" id="speeds">
+              <button data-speed="0.1">0.1×</button>
               <button data-speed="0.5">0.5×</button>
               <button data-speed="1" aria-pressed="true">1×</button>
               <button data-speed="2">2×</button>
@@ -75,7 +77,7 @@
             <label for="threshold">Speed threshold</label>
             <output for="threshold" id="threshold-label"></output>
           </div>
-          <input id="threshold" type="range" min="200" max="650" step="10" value="400">
+          <input id="threshold" type="range" min="200" max="650" step="10" value="340">
           <label class="line toggle">Particle trails<input id="trails" type="checkbox" role="switch" checked></label>
         </section>
 
