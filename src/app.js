@@ -1,7 +1,7 @@
 import { Gas } from './gas.js'
 import { History } from './history.js'
 import { verify } from './checks.js'
-import { guide, lawDetails, laws, updateChecks } from './details.js'
+import { guide, lawDetails, laws, referenceDetails, updateChecks } from './details.js'
 import { icon } from './icons.js'
 import { renderScene } from './scene.js'
 import { chartBody, Plot, quantities } from './graphs.js'
@@ -13,7 +13,7 @@ const threshold = $('#threshold')
 const trails = $('#trails')
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 const modeHints = {
-  demon: 'Fast particles go right, slow particles go left.',
+  demon: 'Fast particles move right and slow ones left.',
   open: 'Particles can pass through the gate both ways.',
   closed: 'The divider keeps both chambers sealed.'
 }
@@ -44,9 +44,13 @@ for (const key of ['temperature', 'pressure', 'freeEnergy']) {
 for (const key of Object.keys(laws)) {
   const button = document.createElement('button')
   button.dataset.law = key
-  button.onclick = () => {
-    report ??= verify()
-    show(laws[key], lawDetails(key, latest(), report))
+  button.onclick = async () => {
+    const snapshot = latest()
+    show(laws[key], lawDetails(key, snapshot))
+    const target = $('#reference')
+    // Yield between independent trials so the live calculations open immediately.
+    report ??= verify(() => new Promise(resolve => setTimeout(resolve, 0)))
+    target.innerHTML = referenceDetails(key, snapshot, await report)
   }
   $('#checks').append(button)
 }
@@ -179,7 +183,7 @@ document.addEventListener('keydown', e => {
   }
   if (e.code === 'ArrowRight') $('#step').click()
   if (e.code === 'KeyR' && !e.repeat) $('#reset').click()
-  if (e.code === 'KeyF' && !e.repeat || e.key === 'Escape' && simulation.classList.contains('enlarged')) enlarge()
+  if ((e.code === 'KeyF' && !e.repeat) || (e.key === 'Escape' && simulation.classList.contains('enlarged'))) enlarge()
 })
 
 function draw() {

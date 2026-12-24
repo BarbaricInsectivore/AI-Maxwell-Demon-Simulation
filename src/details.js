@@ -31,9 +31,9 @@ export function updateChecks(s) {
   }
 }
 
-function ideal(s, report) {
+function ideal(s) {
   const expected = (s.a.n + s.b.n) * K * s.temperature / VOLUME
-  const table = report.sweep.map(v => `<tr><td>${v.count}</td><td>${v.temperature}</td>
+  const table = report => report.sweep.map(v => `<tr><td>${v.count}</td><td>${v.temperature}</td>
     <td>${(v.wallPressure/1000).toFixed(2)}</td><td>${v.ratio.toFixed(4)}</td></tr>`).join('')
   return {
     equation: 'PV = Nk<sub>B</sub>T',
@@ -45,13 +45,13 @@ function ideal(s, report) {
       ['Relative error', s.ticks ? percent(s.ratio - 1) : '—']
     ]),
     criterion: `The live check allows ${percent(LIMITS.ratio)} error after 0.20 ns. The measured pressure averages all impacts since reset, so noise typically falls with time.`,
-    test: `<p>Nine sealed boxes run for 2 ns each. The largest relative error is <strong>${percent(report.worstRatioError)}</strong> against a ${percent(LIMITS.benchmarkRatio)} limit.</p>
+    test: report => `<p>Nine sealed boxes run for 2 ns each. The largest relative error is <strong>${percent(report.worstRatioError)}</strong> against a ${percent(LIMITS.benchmarkRatio)} limit.</p>
       <table><thead><tr><th>Atoms</th><th>T (K)</th><th>Wall P (kPa)</th><th>PV / Nk<sub>B</sub>T</th></tr></thead>
-      <tbody>${table}</tbody></table>`
+      <tbody>${table(report)}</tbody></table>`
   }
 }
 
-function first(s, report) {
+function first(s) {
   return {
     equation: 'ΔU = Q − W = 0',
     explanation: 'The gas is insulated and its walls are fixed. No heat enters and the gas does no work. Particles move energy between chambers, while elastic bounces and collisions preserve the total.',
@@ -61,11 +61,11 @@ function first(s, report) {
       ['External work to reset memory', zj(s.resetWork)], ['Heat released to bath', zj(s.resetWork)]
     ]),
     criterion: 'The measured drift must stay below one part in 10¹⁰. The controller is separate from the gas. By assumption, its external work input leaves as heat to the bath each cycle.',
-    test: `<p>Across nine sealed runs and ${report.trials} sorting and remixing runs, the largest measured relative drift at the phase endpoints is <strong>${report.maxDrift.toExponential(2)}</strong>.</p>`
+    test: report => `<p>Across nine sealed runs and ${report.trials} sorting and remixing runs, the largest measured relative drift at the phase endpoints is <strong>${report.maxDrift.toExponential(2)}</strong>.</p>`
   }
 }
 
-function second(s, report) {
+function second(s) {
   return {
     equation: '⟨ΔS<sub>gas</sub> + ΔS<sub>bath</sub>⟩ ≥ 0',
     explanation: 'Sorting can lower the gas entropy. After each decision the controller resets a one-bit memory. Our fixed-cost model spends k<sub>B</sub>T₀ ln 2 of work per reset and releases that energy as heat to a 300 K bath.',
@@ -75,7 +75,7 @@ function second(s, report) {
       ['Combined change', entropy(s.netEntropy)]
     ]),
     criterion: 'The gas estimate treats each half as locally equilibrated. This is approximate during sorting. The reset cost assumes an uncompressed, symmetric memory with a fixed protocol. Correlations or bias can lower the minimum. Individual runs can fluctuate, so the ensemble below is the stronger check.',
-    test: `<p>${report.trials} seeds each run the demon for 1 ns, then open the gate for 4 ns. After sorting, the gas should lose entropy and the combined mean should exceed zero by two standard errors. Remixing should increase gas entropy on average.</p>` +
+    test: report => `<p>${report.trials} seeds each run the demon for 1 ns, then open the gate for 4 ns. After sorting, the gas should lose entropy and the combined mean should exceed zero by two standard errors. Remixing should increase gas entropy on average.</p>` +
       rows([
         ['Mean gas change', entropy(report.gas)], ['Mean bath change', entropy(report.bath)],
         ['Combined mean ± std. error', `${report.net.toFixed(2)} ± ${report.se.toFixed(2)} k<sub>B</sub>`],
@@ -85,14 +85,19 @@ function second(s, report) {
   }
 }
 
-export function lawDetails(key, s, report) {
+export function lawDetails(key, s) {
   const result = liveChecks(s)[key]
-  const { equation, explanation, live, criterion, test } = { ideal, first, second }[key](s, report)
-  const verdict = report.pass[key] ? 'pass' : 'review'
+  const { equation, explanation, live, criterion } = { ideal, first, second }[key](s)
   return `<div class="formula">${equation}</div><p>${explanation}</p>
     <h3>Current run · ${(s.ticks/1000).toFixed(3)} ns <span class="badge ${result}">${status[result]}</span></h3>
     ${live}<p>${criterion}</p>
-    <h3>Reference experiment <span class="badge ${verdict}">${status[verdict]}</span></h3>${test}`
+    <div id="reference"><h3>Reference experiment</h3><p role="status">Running independent trials…</p></div>`
+}
+
+export function referenceDetails(key, s, report) {
+  const { test } = { ideal, first, second }[key](s)
+  const verdict = report.pass[key] ? 'pass' : 'review'
+  return `<h3>Reference experiment <span class="badge ${verdict}">${status[verdict]}</span></h3>${test(report)}`
 }
 
 export function guide(s) {

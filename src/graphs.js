@@ -5,7 +5,7 @@ export const quantities = {
   temperature: {
     title: 'Temperature', unit: 'K', minSpan: 100,
     data: s => [s.a.temperature, s.b.temperature],
-    note: 'The kinetic temperature of each chamber is 2U / (3Nkᵦ). A particle carries its kinetic energy across the gate. Sending faster particles right and slower particles left separates the temperatures.'
+    note: 'The kinetic temperature of each chamber is 2U / (3NkB). A particle carries its kinetic energy across the gate. Sending faster particles right and slower particles left separates the temperatures.'
   },
   pressure: {
     title: 'Pressure', unit: 'kPa', minSpan: 10,
@@ -18,7 +18,7 @@ export const quantities = {
     note: 'The change in gas free energy relative to the 300 K environment is ΔU − T₀ΔSgas. Sorting lowers the estimated gas entropy, storing free energy even though the gas gains no energy. One zeptojoule (zJ) is 10⁻²¹ J.'
   },
   entropy: {
-    title: 'Entropy change', unit: 'kᵦ', minSpan: 10,
+    title: 'Entropy change', unit: 'kB', minSpan: 10,
     data: s => [s.gasEntropy, s.bathEntropy, s.netEntropy],
     labels: ['Gas', 'Bath', 'Total'],
     note: 'The gas estimate uses each chamber’s density and kinetic temperature. The bath receives the heat of erasing a one-bit register at each decision. A single trajectory can fluctuate. See the second law check for an ensemble test.'
@@ -65,6 +65,25 @@ function scale(rows, minimum) {
   const extra = Math.max(0, 3 - Math.round((last - first) / step))
   const before = Math.min(Math.floor(extra / 2), Math.max(0, Math.floor(first / step)))
   return { min: first - before * step, max: last + (extra - before) * step, step }
+}
+
+function timeLabels(ctx, start, end, left, right, y) {
+  // Keep tick spacing regular as the plot grows. Reserve the far right
+  // for the current endpoint and its unit.
+  const span = end - start
+  const width = right - left
+  const desired = span * (end >= 10000 ? 68 : 56) / width
+  const power = 10 ** Math.floor(Math.log10(desired))
+  const spacing = power * [1, 2, 2.5, 5, 10].find(n => n * power >= desired)
+  const decimals = spacing < 10 ? 3 : spacing < 100 || spacing === 250 ? 2 : 1
+  ctx.textAlign = 'center'
+  for (let t = Math.ceil(start / spacing) * spacing; t < end; t += spacing) {
+    const x = left + (t - start) * width / span
+    if (right - x < (end >= 10000 ? 78 : 56)) break
+    ctx.fillText(t === 0 ? '0' : (t / 1000).toFixed(decimals), x, y)
+  }
+  ctx.textAlign = 'right'
+  ctx.fillText((end / 1000).toFixed(2) + ' ns', right + 9, y)
 }
 
 export class Plot {
@@ -121,13 +140,7 @@ export class Plot {
       ctx.stroke()
     }
     ctx.setLineDash([])
-    const divisions = Math.min(7, Math.max(3, Math.floor((w - 36) / 64)))
-    for (let i = 0; i <= divisions; i++) {
-      ctx.textAlign = i === divisions ? 'right' : 'center'
-      const t = start + i * span / divisions
-      const value = t === 0 ? '0' : (t / 1000).toFixed(span / divisions < 100 ? 2 : 1)
-      ctx.fillText(i === divisions ? value + ' ns' : value, i === divisions ? w - 3 : toX(t), h - 7)
-    }
+    timeLabels(ctx, start, end, left, right, h - 7)
 
     const count = rows[0].values.length
     for (let i = 0; i < count; i++) {

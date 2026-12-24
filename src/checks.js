@@ -19,7 +19,7 @@ function mean(values) {
 
 // Same independent experiments in the browser, CLI and automated tests.
 // Each trial starts at equilibrium with its own seed, separate from the UI.
-export function verify() {
+export async function verify(betweenTrials = () => {}) {
   const sweep = []
   let maxDrift = 0
   function measure(gas) {
@@ -29,6 +29,7 @@ export function verify() {
   }
   for (const count of [160, 320, 480]) {
     for (const temperature of [200, 300, 450]) {
+      await betweenTrials()
       const box = new Gas({ seed: count + temperature, count, temperature, mode: 'closed' })
       box.advance(2000)
       const { wallPressure, ratio } = measure(box)
@@ -38,6 +39,7 @@ export function verify() {
 
   const runs = []
   for (let seed = 1; seed <= 24; seed++) {
+    await betweenTrials()
     const box = new Gas({ seed })
     box.advance(1000)
     const sorted = measure(box)

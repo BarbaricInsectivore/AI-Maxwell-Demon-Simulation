@@ -327,3 +327,37 @@ sub { line-height: 0; font-size: .74em }
   .enlarged .scene-foot { height: 34px }
   .enlarged .transport { height: 56px }
 }
+
+/* Keep the graph axes in view on shorter laptop displays. */
+@media(min-width: 971px) and (max-height: 940px) {
+  :root { --gap: clamp(14px, 2vh, 20px) }
+  .masthead .wrap { height: clamp(60px, 7.6vh, 72px) }
+  main.wrap { padding-bottom: var(--gap) }
+  .tank { min-height: clamp(220px, 31.5vh, 296px) }
+  .plot { height: clamp(124px, 17.5vh, 165px) }
+  dialog .plot { height: 38vh }
+  .graph-head { margin: 2.1vh 0 1.45vh }
+  .chart { padding-bottom: 12px }
+  .scene-head { height: 7vh }
+  .scene-foot { height: 5.5vh }
+  .transport { height: 8.2vh }
+  aside .card { padding-block: clamp(15px, 2.1vh, 20px) }
+  aside .diagnostics { padding-bottom: 8px }
+  #modes { margin-top: 1.8vh }
+  #checks { margin-top: 7px }
+  #checks button { min-height: 5vh }
+  .slider-label { margin-top: 2.2vh }
+}
+@media(min-width: 971px) and (max-height: 825px) {
+  .scene-head { height: 52px }
+  .scene-foot { height: 39px }
+  .transport { height: 62px }
+  .graph-head { margin: 14px 0 10px }
+  .chart { padding: 12px 14px 9px }
+  .chart .line { margin-bottom: 9px }
+  #modes { margin: 12px 0 8px }
+  .toggle, .slider-label { margin-top: 12px }
+  aside .card { padding-top: 15px }
+  #checks button { min-height: 38px }
+  #checks { margin-top: 4px }
+}

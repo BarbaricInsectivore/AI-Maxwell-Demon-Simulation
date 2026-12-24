@@ -110,8 +110,8 @@ test('runs reproduce across different render schedules and remain confined', () 
   }
 })
 
-test('wall-pressure sweep, conservation and independent second-law trials', () => {
-  const report = verify()
+test('wall-pressure sweep, conservation and independent second-law trials', async () => {
+  const report = await verify()
   assert.deepEqual(report.pass, { ideal: true, first: true, second: true })
   assert.ok(report.gap > 120 && report.finalGap < 50)
 })

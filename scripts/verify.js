@@ -1,6 +1,6 @@
 import { verify } from '../src/checks.js'
 
-const result = verify()
+const result = await verify()
 console.table(result.sweep)
 console.log('Maximum |PV/NkT − 1|:', result.worstRatioError)
 console.log('Maximum |ΔU/U₀|:', result.maxDrift)

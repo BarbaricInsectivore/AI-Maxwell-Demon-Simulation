@@ -5,8 +5,10 @@
   "description": "Interactive kinetic theory experiment with live thermodynamic diagnostics",
   "type": "module",
   "scripts": {
+    "build": "node scripts/build.js",
     "start": "python3 -m http.server 8000 --bind 127.0.0.1",
     "test": "node --test",
+    "test:browser": "npm run build && node scripts/browser.js",
     "verify": "node scripts/verify.js"
   },
   "engines": { "node": ">=22" }
