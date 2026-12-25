@@ -142,6 +142,20 @@ The file includes time zero, regular 10 ps samples, gate-setting changes and the
 
 ### Long runs
 
-The lightweight worker and the command-line runner import the same [collision engine](../src/kinetics.js) as the full lab. They omit the pressure and entropy instrumentation. The browser keeps the initial measurement, uniformly thinned samples and the current endpoint. The command line writes each requested sample as it runs. Both use the same five columns documented in the [README](../README.md#long-runs).
+The lightweight worker and the command-line runner import the same [collision engine](../src/kinetics.js) as the full lab. They omit the pressure and entropy instrumentation. The browser keeps the initial measurement, uniformly thinned samples and the current endpoint. The command line writes each requested sample as it runs. Both use the same five default columns documented in the [README](../README.md#long-runs).
+
+Select **Research columns** in the browser or add `--research` on the command line to append these fields.
+
+| Field | Meaning |
+| --- | --- |
+| `seed`, `mode`, `threshold_m_s` | Initial seed and gate settings effective from this timestamp forward. Open and Closed retain the last cutoff for the next Demon interval. |
+| `b_energy_share` | Fraction of total kinetic energy in B, between 0 and 1. |
+| `cold_units` | Energy of A divided by the cutoff energy, $x = 2N_A k_B T_A/(m v_c^2)$. |
+| `lyapunov_units` | $L=x+N_B$, nonincreasing during each fixed-cutoff Demon interval. |
+| `isolation_certified` | Whether the sufficient condition for permanent isolation holds if the gate settings remain fixed. |
+
+The last three fields are blank in Open and Closed modes. The browser keeps one additional measurement per distinct manual gate-change time, even across chart thinning. Simultaneous edits keep the final setting. To replay a run, initialize with the seed and first settings, advance to each change in ps, then apply the settings on that row. Playback speed and pauses do not affect the trajectory.
+
+The [proof](../research/demon-limit/README.md) assumes total energy greater than two cutoff energies. The display and research export require that condition, exactly one disk in B and $x<1$. The implementation uses unrounded readings and a conservative margin of $10^{-9}$ cutoff units at both strict boundaries. A false result leaves isolation unresolved. Sampled exports can miss brief visits between measurements. Use the [transfer ledger](../research/demon-limit/trial.js) for event-level analysis.
 
 At long times, a few particles may carry most of the energy. A large kinetic temperature in a chamber with a handful of disks does not establish an equilibrium temperature or predict the behavior of real argon at that temperature. Compare different seeds, and examine counts alongside temperatures. A useful conservation check on any exported run is that the sum of count times temperature across both sides stays at 96,000 K for the default 320 disks. An empty chamber contributes zero.

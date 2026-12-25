@@ -88,10 +88,15 @@ $('log').onchange = draw
 new ResizeObserver(draw).observe($('temperature'))
 
 worker.onmessage = ({ data }) => {
+  if (data.error) {
+    $('settings-error').textContent = data.error
+    $('settings-error').hidden = false
+    return
+  }
   if (data.csv) {
     const link = document.createElement('a')
     link.href = URL.createObjectURL(new Blob([data.csv], { type: 'text/csv;charset=utf-8' }))
-    link.download = `maxwell-long-run-${data.time}ps.csv`
+    link.download = `maxwell-${data.research ? 'research' : 'long-run'}-${data.time}ps.csv`
     link.click()
     setTimeout(() => URL.revokeObjectURL(link.href), 5000)
     return
@@ -104,6 +109,18 @@ worker.onmessage = ({ data }) => {
   $('tb').textContent = nb ? tb.toFixed(1) + ' K' : '—'
   $('na').textContent = na
   $('nb').textContent = nb
+  const { share, cold, lyapunov, certified } = data.diagnostics
+  $('hot-count').textContent = nb
+  $('share').textContent = (share * 100).toFixed(2) + '%'
+  $('cold').textContent = cold == null ? '—' : cold.toFixed(3)
+  $('lyapunov').textContent = lyapunov == null ? '—' : lyapunov.toFixed(3)
+  $('certificate').classList.toggle('certified', certified === true)
+  $('certificate').textContent = certified == null ? 'Inactive'
+    : certified ? 'Permanent isolation certified' : 'Isolation unconfirmed'
+  $('reason').textContent = certified == null ? 'Select Demon to test a fixed speed cutoff.'
+    : certified ? 'The lone disk stays isolated while the gate and threshold remain unchanged.'
+    : nb !== 1 ? 'The test requires exactly one disk in B and less than one cutoff energy in A.'
+    : 'One disk remains in B. A’s energy has yet to fall safely below one cutoff energy.'
   $('few').hidden = Math.min(na, nb) >= 10
   $('interval').textContent = 'Sample interval · ' + data.stride/1000 + ' ns'
   $('status').textContent = data.finished ? 'Finished' : data.playing ? 'Running' : 'Paused'
@@ -118,22 +135,29 @@ worker.onerror = () => {
   $('play').disabled = true
 }
 const limit = () => $('stop').value ? Math.round(Number($('stop').value)*1000) : Infinity
+let threshold = Number($('threshold').defaultValue)
 const reset = () => {
   if (!['seed', 'threshold', 'stop'].every(id => $(id).reportValidity())) return
+  if (!$('threshold').disabled) threshold = $('threshold').valueAsNumber
+  $('settings-error').hidden = true
   worker.postMessage({
-    type: 'reset', mode: $('mode').value, seed: Number($('seed').value),
-    threshold: Number($('threshold').value), limit: limit()
+    type: 'reset', mode: $('mode').value, seed: Number($('seed').value), threshold, limit: limit()
   })
 }
 $('reset').onclick = reset
 $('play').onclick = () => worker.postMessage({ type: 'toggle' })
-$('export').onclick = () => worker.postMessage({ type: 'export' })
+$('export').onclick = () => worker.postMessage({ type: 'export', research: $('research').checked })
 $('mode').onchange = () => {
+  // Disabled number inputs bypass native validation. Restore the last
+  // committed cutoff before switching modes, including across resets.
+  $('threshold').value = threshold
   $('threshold').disabled = $('mode').value !== 'demon'
   worker.postMessage({ mode: $('mode').value })
 }
 $('threshold').onchange = () => {
-  if ($('threshold').reportValidity()) worker.postMessage({ threshold: Number($('threshold').value) })
+  if (!$('threshold').reportValidity()) return
+  threshold = $('threshold').valueAsNumber
+  worker.postMessage({ threshold })
 }
 $('stop').onchange = () => {
   if ($('stop').reportValidity()) worker.postMessage({ limit: limit() })

@@ -169,6 +169,27 @@ async function check() {
   assert.equal(rows[0], 'time_ps,temp_a_K,temp_b_K,n_a,n_b')
   assert.equal(rows.length, 12)
   assert.equal(rows.at(-1).split(',')[0], '1000')
+  assert.equal(await text('#certificate'), 'Isolation unconfirmed')
+  assert.equal(await text('#hot-count'), String(nb))
+  // A blank, disabled number field used to send a zero cutoff on reset.
+  await evaluate(`const cutoff = document.querySelector('#threshold'), gate = document.querySelector('#mode')
+    cutoff.value = 420; cutoff.onchange()
+    cutoff.value = ''; gate.value = 'open'; gate.onchange()`)
+  await click('#reset')
+  await waitFor('document.querySelector("#certificate").textContent', 'Inactive')
+  await waitFor(running, 'Finished')
+  await evaluate("gate.value = 'demon'; gate.onchange()")
+  await waitFor('document.querySelector("#certificate").textContent', 'Isolation unconfirmed')
+  assert.equal(await evaluate('cutoff.value'), '420')
+  await evaluate('window.csv = null')
+  await click('#research')
+  await click('#export')
+  await waitFor('!!window.csv')
+  const audit = (await evaluate('window.csv.text()')).trim().split('\r\n')
+  assert.match(audit[0], /seed,mode,threshold_m_s,b_energy_share,cold_units,lyapunov_units,isolation_certified$/)
+  assert.match(audit[1], /,42,open,420,[^,]+,,,$/)
+  assert.match(audit.at(-1), /,42,demon,420,[^,]+,[^,]+,[^,]+,false$/)
+  assert.equal(await evaluate('document.documentElement.scrollWidth'), 360)
   assert.deepEqual(errors, [])
   await send('session.end')
   console.log('Firefox checks passed')
@@ -185,5 +206,6 @@ try {
     browser.kill()
     await exit
   }
-  rmSync(profile, { recursive: true, force: true })
+  // Firefox child processes can briefly retain SQLite locks on Windows.
+  rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 }

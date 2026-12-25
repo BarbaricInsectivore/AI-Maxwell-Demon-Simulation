@@ -19,11 +19,15 @@
   <main class="wrap">
     <div class="heading">
       <h2>Long runs</h2>
-      <button id="export">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></svg>
-        Export CSV
-      </button>
+      <div class="exports">
+        <label class="format"><input type="checkbox" id="research"> Research columns</label>
+        <button id="export">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></svg>
+          Export CSV
+        </button>
+      </div>
     </div>
+    <p id="settings-error" role="alert" hidden></p>
     <section class="panel" aria-label="Experiment controls">
       <div class="transport">
         <div class="clock">
@@ -68,6 +72,24 @@
         <canvas id="counts" role="img" aria-label="Particle counts over time"></canvas>
       </section>
     </div>
+    <section class="panel isolation" aria-labelledby="isolation-title">
+      <div class="chart-title">
+        <h3 id="isolation-title">Can one disk stay alone in B?</h3>
+        <span id="certificate" role="status">Calculating…</span>
+      </div>
+      <dl>
+        <div><dt>Disks in B</dt><dd id="hot-count">—</dd></div>
+        <div><dt>Energy in B</dt><dd id="share">—</dd></div>
+        <div><dt>Energy in A / cutoff energy</dt><dd id="cold">—</dd></div>
+        <div><dt>Lyapunov function L</dt><dd id="lyapunov">—</dd></div>
+      </dl>
+      <p id="reason"></p>
+      <details>
+        <summary>Why this test works</summary>
+        <p>One cutoff energy is the energy a disk needs to pass from A to B. Add the number of disks in B to A’s energy in cutoff units to get L. At a fixed Demon threshold, L can only stay constant or decrease.</p>
+        <p>In this experiment, L below 2 means one fast disk is alone in B and A has too little energy to send another. The result holds while the gate and cutoff stay fixed. The test uses unrounded readings with a small numerical margin. An uncertified state may still persist.</p>
+      </details>
+    </section>
     <p id="few" hidden>One chamber has fewer than ten disks. Its temperature reports the mean kinetic energy of those disks and can fluctuate sharply. An empty chamber has no temperature.</p>
     <footer>
       <p id="interval">Sample interval · 0.1 ns</p>
@@ -77,6 +99,7 @@
       <summary>How long runs work</summary>
       <p>The simulation uses the full lab’s 320 elastic disks and starts at 300 K. In Demon mode fast disks can pass to B and slow disks to A. Select the same seed and threshold to repeat a run.</p>
       <p>Use the log scale to compare widely separated temperatures. The clock and four readings are sampled every 0.1 ns. At 4,096 samples, the interval doubles and every other point is kept. Each collision is still resolved. The CSV includes the retained samples and current state.</p>
+      <p>Choose Research columns to include the seed, gate settings, energy share and isolation test. This adds a row at each gate change. Settings apply from that time forward. Only compare L within a stretch of unchanged Demon settings.</p>
       <p>Set a stop time before choosing Max for a fixed-duration run. For unattended experiments, use the command-line runner described in the project README. Browsers can suspend background tabs.</p>
     </details>
   </main>

@@ -1,4 +1,4 @@
-import { LongRun } from './series.js'
+import { LongRun, validSettings } from './series.js'
 
 // Dedicated worker. Playback follows wall time at 400 ps/s. Max mode works
 // in bounded batches so pause, stop limits and export stay responsive.
@@ -26,12 +26,19 @@ function pump() {
 
 self.onmessage = ({ data }) => {
   if (data.type === 'export') {
-    postMessage({ csv: run.csv(), time: run.gas.ticks })
+    postMessage({ csv: run.csv(data.research), research: data.research, time: run.gas.ticks })
     return
   }
   if (data.type === 'visibility') {
     visible = data.visible
     if (visible) publish()
+    return
+  }
+  const settings = {
+    mode: run?.gas.mode, threshold: run?.gas.threshold, seed: run?.gas.seed, limit, ...data
+  }
+  if (!validSettings(settings)) {
+    postMessage({ error: 'Invalid run settings. Check the inputs and reset.' })
     return
   }
   clearTimeout(timer)
@@ -42,6 +49,7 @@ self.onmessage = ({ data }) => {
   if (data.limit !== undefined) limit = data.limit
   if (data.mode !== undefined) run.gas.mode = data.mode
   if (data.threshold !== undefined) run.gas.threshold = data.threshold
+  run.recordSettings()
   epoch = performance.now()
   base = run.gas.ticks
   if (base >= limit) playing = false
