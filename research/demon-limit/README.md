@@ -52,6 +52,8 @@ The extensions replay seed 42 from the beginning and match the main runs at 2 µ
 
 ## Data and reproduction
 
+To check the committed datasets without changing any files, run `python3 research/demon-limit/analyze.py --check` from the repository root. It uses only the Python standard library. It verifies the checkpoint grid, conservation, gate directions, transfer ledger and regenerated summary. The [CI workflow](../../.github/workflows/check.yml) runs this audit automatically. A manual **Run workflow** also repeats the main trials and extensions and compares their CSV files with the published records.
+
 - [trials.csv](trials.csv) has checkpoints for all 72 runs. [extended.csv](extended.csv) has the four longer runs.
 - [transfers.csv](transfers.csv) records every successful transfer for seed 42 at 340 m/s over 10 µs, with the updated values immediately after the event. This catches short single-disk visits between regular snapshots.
 - [trial.js](trial.js) integrates transferred energy on every crossing. At each checkpoint it independently sums disk energies, compares the totals and populations against the transfer ledger, and measures the largest individual energy in B. The maximum relative total energy drift over the main checkpoints was below 5.2 × 10⁻¹⁴.
@@ -71,3 +73,7 @@ The saved records can be audited and the figures regenerated with Python 3 and M
 python3 research/demon-limit/analyze.py
 typst compile research/demon-limit/limit.typ
 ```
+
+## Attribution
+
+The paper, data, figures and documentation are © 2026 [BarbaricInsectivore](https://github.com/BarbaricInsectivore/AI-Maxwell-Demon-Simulation), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The analysis and experiment scripts use the [MIT License](../../LICENSE).

@@ -1,18 +1,34 @@
-# Maxwell’s Demon
+# Maxwell’s Demon · Interactive gas simulation
 
-An interactive kinetic theory experiment in the browser. A gate sorts 320 elastic disks by speed. Watch the gas develop a temperature difference, then account for the work needed to erase the gatekeeper’s memory.
+[Run the lab](#run-locally) · [Read the four-page paper](research/demon-limit/limit.pdf) · [Explore the data](research/demon-limit/README.md) · [Check the results](#validation)
+
+**Can a speed-sorting gate concentrate nearly all the energy of a gas in one particle and keep it there?** This browser experiment follows 320 elastic disks through individual collisions. Change the gate, watch the temperature gap grow or shrink, and track the energy cost of erasing the gatekeeper’s memory.
+
+In one 10 µs experiment, the hot chamber was down to a single disk eight times. Seven times, another disk joined it. Those returns illustrate why seeing one disk alone is insufficient evidence of permanent isolation.
 
 ![Simulation showing a colder chamber and a hotter chamber, three thermodynamic checks, and time series for temperature, pressure and free energy](docs/simulation.png)
 
+## How I worked with Codex
+
+I proposed the conjecture, wrote the prompts, directed the experiments and reviewed the results. OpenAI Codex implemented the simulation, user interface, analysis and tests. Three questions shaped the work.
+
+| Question | Implementation and evidence |
+| --- | --- |
+| Can a fast particle pass through another between frames? | The [collision engine](src/kinetics.js) predicts impact times independently of rendering. [Tests](test/gas.test.js) cover head-on impacts, glancing collisions, near misses and blocked gate exits. |
+| Does faster playback change the result? | The full lab, worker and command line share one engine. [Trajectory tests](test/limit.test.js) compare every disk’s position and velocity at matched times. |
+| How can we tell whether a lone disk will stay alone? | [72 trials and four extensions](research/demon-limit/README.md) test the conjecture. The [paper](research/demon-limit/limit.pdf) proves a sufficient stopping condition and explains why eventual convergence remains open for the physical simulation. |
+
 ## Run locally
 
-The site uses native JavaScript modules and Canvas 2D. All assets are local. With Python 3 installed, run
+The site uses native JavaScript modules and Canvas 2D. All assets are local. From the repository root, start a local server with Python 3.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [the full lab](http://127.0.0.1:8000/) or [the long-run version](http://127.0.0.1:8000/lite.html). To run offline, use `npm run build` with Node.js 22 or newer. It produces two self-contained HTML files without installing packages.
+On Windows, use `py -3` in place of `python3` if needed. Open [the full lab](http://127.0.0.1:8000/) or [the long-run version](http://127.0.0.1:8000/lite.html).
+
+For an offline copy, run `node scripts/build.js` with Node.js 22 or newer and open either HTML file directly. No package installation is required.
 
 | Edition | Portable file | Best for |
 | --- | --- | --- |
@@ -20,6 +36,8 @@ Open [the full lab](http://127.0.0.1:8000/) or [the long-run version](http://127
 | Long runs | `dist/maxwell-long-run.html` | Tracking temperature and particle count at 10× or maximum speed |
 
 Each file runs independently. Keep the two together to use the navigation links.
+
+The source is also a static site. To host a copy on [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), publish the `main` branch from `/(root)`.
 
 ## Try a controlled experiment
 
@@ -35,11 +53,13 @@ Space toggles playback, → advances 1 ps, R resets and F expands the chamber. F
 
 ## Long runs
 
-![Temperature and population trends at 100 ns with a logarithmic temperature axis](docs/long-run.png)
+![Temperature, population and the isolation test at 100 ns with a logarithmic temperature axis](docs/long-run.png)
 
-The lightweight page starts at time zero. Both editions use the same event-driven physics. A dedicated worker handles collisions while the page updates only two graphs and four readings. At **10×** the target is 400 ps of simulation per real second. **Max** advances as fast as the device allows. Set **Stop at** to 100 ns, choose a seed and press **Reset** to repeat the experiment above. The optional log scale keeps both curves readable when temperatures diverge.
+The lightweight page starts at time zero. A dedicated worker handles collisions. At **10×** the target is 400 ps of simulation per real second. **Max** advances as fast as the device allows. To reproduce the image, set **Stop at** to 100 ns, use seed 42 and a 340 m/s Demon threshold, select **Max**, press **Reset** and enable **Log scale**.
 
-The browser retains up to 4,096 regular samples and the latest endpoint. Starting at 100 ps, the interval doubles each time the buffer fills. Earlier data is thinned evenly across the entire run. CSV exports contain the retained readings. The simulation resolves all impacts regardless of sampling cadence.
+The isolation panel checks whether B contains one fast disk while A has too little energy to send another. A certificate holds as long as the gate stays in Demon mode at that cutoff. Changing the settings starts a new comparison.
+
+The browser retains up to 4,096 regular samples and the latest endpoint. Starting at 100 ps, the interval doubles each time the buffer fills. The simulation resolves every impact. **Research columns** also includes the seed, gate settings, B’s energy share, cold energy in cutoff units, Lyapunov function and isolation verdict. Manual gate changes are stored separately and included at their exact times in this export. See the [CSV conventions](docs/physics.md#long-runs).
 
 ### Unattended runs
 
@@ -49,7 +69,7 @@ For a fixed sample interval over a long experiment, stream CSV directly with Nod
 node scripts/long-run.js --ns 1000 --sample-ps 100 --threshold 340 --seed 42 --mode demon > run.csv
 ```
 
-This command records 1 µs of simulated time in 10,001 rows including the initial state. The columns are `time_ps,temp_a_K,temp_b_K,n_a,n_b`. Repeat with `--mode open` and `--mode closed` for controls. Use different seeds to compare trajectories. At very small populations the temperature is a kinetic-energy statistic for a few disks. An empty chamber has a blank temperature.
+This command records 1 µs of simulated time in 10,001 rows including the initial state. The columns are `time_ps,temp_a_K,temp_b_K,n_a,n_b`. Add `--research` before the redirection for the extended columns. Repeat with `--mode open` and `--mode closed` for controls. At very small populations the temperature is a kinetic-energy statistic for a few disks. An empty chamber has a blank temperature.
 
 ## Can one particle keep nearly all the energy?
 
@@ -73,8 +93,9 @@ The live gas has a finite contact diameter. Its wall pressure includes an extra 
 | `npm test` | Run unit tests and seeded experiments, including deliberate error injection |
 | `npm run verify` | Print the pressure sweep, energy drift and entropy statistics |
 | `npm run test:browser` | Build both offline editions and exercise them in headless Firefox with a temporary profile |
+| `python3 research/demon-limit/analyze.py --check` | Validate the committed checkpoints, energy ledger and summary using only Python’s standard library |
 
-The test commands require Node.js 22 or newer. The browser check also requires a recent `firefox` executable on the path. The [CI workflow](.github/workflows/check.yml) runs the checks and packages the portable HTML on pushes and pull requests.
+The npm commands require Node.js 22 or newer. The browser check also requires a recent `firefox` executable on the path. The [CI workflow](.github/workflows/check.yml) runs the checks and packages the portable HTML on pushes and pull requests. A manual workflow run also repeats the full research sweep and compares the CSV files.
 
 ## Project structure
 
@@ -88,8 +109,8 @@ The test commands require Node.js 22 or newer. The browser check also requires a
 | [scene.js](src/scene.js) and [graphs.js](src/graphs.js) | Particle tracking, gate rendering and time series |
 | [app.js](src/app.js) and [details.js](src/details.js) | Experiment controls, timing and explanations |
 
-## Publishing and credits
+## License and attribution
 
-The repository root is a static site. For [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), select the `main` branch and `/(root)` as the publishing source.
+© 2026 BarbaricInsectivore. Code, including the research scripts, is distributed under the [MIT License](LICENSE). The paper, research data, figures, screenshots and documentation are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The bundled [Inter font](https://github.com/rsms/inter) has its own [SIL Open Font License](assets/Inter-OFL.txt).
 
-This project was developed with OpenAI Codex. The numerical model, user interface and verification suite are available together so readers can inspect the assumptions and reproduce the results. The bundled [Inter font](https://github.com/rsms/inter) is distributed under the [SIL Open Font License](assets/Inter-OFL.txt).
+When sharing the research, credit [BarbaricInsectivore, *Maxwell’s Demon* (2026)](https://github.com/BarbaricInsectivore/AI-Maxwell-Demon-Simulation), link to [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and indicate any changes.

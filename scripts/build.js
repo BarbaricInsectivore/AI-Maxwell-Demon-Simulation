@@ -3,6 +3,7 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 
 const read = path => readFileSync(path, 'utf8')
+const license = `<!--\n${read('LICENSE')}-->\n`
 const data = (mime, bytes) => `data:${mime};base64,${Buffer.from(bytes).toString('base64')}`
 const imports = {}
 const lightweight = ['series.js', 'runner.js', 'lite.js']
@@ -26,7 +27,7 @@ const page = read('index.html')
 
 if (page.includes('="./') || page.includes('url("./')) throw new Error('Unresolved asset')
 mkdirSync('dist', { recursive: true })
-writeFileSync('dist/maxwell-demon.html', page)
+writeFileSync('dist/maxwell-demon.html', page + license)
 console.log('Created dist/maxwell-demon.html')
 
 // Workers have no access to the document import map. Inline the three
@@ -41,5 +42,5 @@ const portable = read('lite.html')
   .replace('./index.html', 'maxwell-demon.html')
   .replace('<link rel="stylesheet" href="./lite.css">', () => `<style>${read('lite.css')}</style>`)
   .replace('<script type="module" src="./src/lite.js"></script>', () => `<script type="module">${lite}</script>`)
-writeFileSync('dist/maxwell-long-run.html', portable)
+writeFileSync('dist/maxwell-long-run.html', portable + license)
 console.log('Created dist/maxwell-long-run.html')

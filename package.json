@@ -2,6 +2,7 @@
   "name": "maxwell-demon-lab",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Interactive kinetic theory experiment with live thermodynamic diagnostics",
   "type": "module",
   "scripts": {

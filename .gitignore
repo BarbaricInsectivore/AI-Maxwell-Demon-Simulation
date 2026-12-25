@@ -5,3 +5,15 @@ node_modules/
 coverage/
 dist/
 __pycache__/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.venv/
+.vscode/
+.idea/
+Thumbs.db
+/run.csv
