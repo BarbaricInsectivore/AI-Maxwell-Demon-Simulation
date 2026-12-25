@@ -1,5 +1,8 @@
 """Rebuild the summary and figures from the saved trial records."""
+import argparse
 import csv
+import io
+from itertools import product
 from pathlib import Path
 from statistics import mean
 
@@ -9,14 +12,24 @@ CUTOFFS = [200, 340, 500, 650]
 
 def read(name):
     with (ROOT / name).open() as source:
-        return [{key: float(x) if x else None for key, x in row.items() if key != 'direction'}
+        return [{key: x if key == 'direction' else float(x) if x else None for key, x in row.items()}
                 for row in csv.DictReader(source)]
 
 
 def audit(trials, extensions, transfers):
+    def check_grid(rows, expected):
+        actual = [(r['count'], r['seed'], r['cutoff_m_s'], r['time_ns']) for r in rows]
+        assert sorted(actual) == sorted(expected), 'Missing, extra or duplicate checkpoint'
+
+    seeds = [1, 2, 3, 4, 5, 42]
+    check_grid(trials, list(product([320], seeds, CUTOFFS, [0, 10, 100, 500, 1000, 2000])) +
+               list(product([8, 16], seeds, CUTOFFS, [0, 100, 1000, 10000, 20000])))
+    check_grid(extensions, product([320], [42], CUTOFFS, [2000, 3000, 4000, 5000, 7500, 10000]))
     for r in trials + extensions:
         assert r['lyapunov_rises'] == 0
-        assert r['max_relative_drift'] < 1e-9
+        assert 0 <= r['max_relative_drift'] < 1e-9
+        total = r['count'] * 1.380649e-23 * 300 / (6.63352e-26 * r['cutoff_m_s']**2 / 2)
+        assert abs(r['hot_share'] + r['cold_units']/total - 1) < 1e-9
         assert r['hot_n'] == r['count']/2 + r['a_to_b'] - r['b_to_a']
         assert abs(r['lyapunov_units'] - r['cold_units'] - r['hot_n']) < 1e-9
         assert 0 <= r['top_hot_share'] <= r['hot_share'] <= 1 + 1e-9
@@ -33,7 +46,18 @@ def audit(trials, extensions, transfers):
     first, = [r for r in trials if r['count']==320 and r['time_ns']==0 and
               r['cutoff_m_s']==340 and r['seed']==42]
     previous = first['lyapunov_units']
+    cold, hot, time = first['cold_units'], first['hot_n'], 0
     for e in transfers:
+        assert time < e['time_ps'] <= 10000000
+        time = e['time_ps']
+        energy = e['energy_units']
+        assert energy >= 0
+        assert e['direction'] == ('A-B' if energy >= 1 else 'B-A')
+        sign = 1 if e['direction'] == 'A-B' else -1
+        hot += sign
+        cold -= sign * energy
+        assert e['hot_n'] == hot and abs(e['cold_units'] - cold) < 1e-8
+        assert abs(e['lyapunov_units'] - cold - hot) < 1e-8
         assert abs(previous - e['lyapunov_units'] - abs(e['energy_units']-1)) < 1e-9
         previous = e['lyapunov_units']
     for r in extensions:
@@ -43,7 +67,7 @@ def audit(trials, extensions, transfers):
             assert abs(events[-1]['cold_units'] - r['cold_units']) < 1e-8
 
 
-def summary(trials):
+def summary(trials, check=False):
     endpoints = [r for r in trials if r['time_ns'] == (2000 if r['count'] == 320 else 20000)]
     assert len(endpoints) == 72
     table = []
@@ -60,10 +84,16 @@ def summary(trials):
                 mean_cold_units=mean(r['cold_units'] for r in rows),
                 mean_hot_share=mean(r['hot_share'] for r in rows),
                 mean_top_hot_share=mean(r['top_hot_share'] for r in rows)))
-    with (ROOT / 'summary.csv').open('w', newline='') as f:
-        writer = csv.DictWriter(f, fieldnames=table[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(table)
+    output = io.StringIO()
+    writer = csv.DictWriter(output, fieldnames=table[0], lineterminator='\n')
+    writer.writeheader()
+    writer.writerows(table)
+    path = ROOT / 'summary.csv'
+    if check:
+        assert path.read_text() == output.getvalue(), 'summary.csv differs from the trial records'
+    else:
+        with path.open('w', newline='') as f:
+            f.write(output.getvalue())
     for key in ['a_to_b','b_to_a','cold_rises','lyapunov_rises','exits_from_one']:
         print(key, int(sum(r[key] for r in endpoints)))
     print('Minimum drop', min(r['min_drop_units'] for r in endpoints))
@@ -127,7 +157,16 @@ def figures(table):
 
 
 if __name__ == '__main__':
+    if not __debug__:
+        raise SystemExit('Python optimization disables the audit assertions. Run without -O.')
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true',
+                        help='Audit the committed records and summary without writing files or importing Matplotlib.')
+    args = parser.parse_args()
     trials = read('trials.csv')
     audit(trials, read('extended.csv'), read('transfers.csv'))
-    table = summary(trials)
-    figures(table)
+    table = summary(trials, check=args.check)
+    if args.check:
+        print('Research audit passed')
+    else:
+        figures(table)
