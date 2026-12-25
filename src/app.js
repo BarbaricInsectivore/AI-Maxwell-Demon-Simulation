@@ -31,7 +31,7 @@ let selected = null
 const latest = () => run.rows.at(-1)
 const invalidate = () => { dirty = true }
 
-// Start with one real nanosecond of history. Reset always starts at t = 0.
+// Start with one simulated nanosecond of history. Reset always starts at t = 0.
 run.advance(1000)
 
 document.querySelectorAll('[data-icon]').forEach(el => { el.outerHTML = icon(el.dataset.icon) })

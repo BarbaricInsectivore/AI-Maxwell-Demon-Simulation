@@ -1,4 +1,4 @@
-#set document(title: "When can one hot particle stay alone?")
+#set document(author: "BarbaricInsectivore", date: none, title: "When can one hot particle stay alone?")
 #let ink = rgb("#17213c")
 #let muted = rgb("#495775")
 #let violet = rgb("#5939ba")
@@ -34,118 +34,127 @@
 
 = When can one hot particle stay alone?
 
+After 1.678 microseconds (µs) of simulated time, chamber B held just one disk. That disk carried 91.35% of the energy of all 320 disks. Just 136 nanoseconds later, a second disk entered from chamber A. How much energy would guarantee that the first disk stays alone?
+
 #note[
-  *A single fast disk stays alone if the cold chamber is below the proposed threshold.*
-  If the combined energy in A cannot accelerate even one disk to the cutoff, no disk can leave A. The lone disk in B has no collision partner to slow it down. Reaching this state from an arbitrary initial condition is a separate question.
+  *Look at the energy left on the other side.* A lone fast disk in B stays alone if the disks in A together have less energy than one disk needs to cross. This guarantees isolation for a fixed gate. Whether the gas ever reaches that point is a separate question.
 ]
 
-== One disk can carry most of the energy temporarily
+== How the gate works
 
-At the default cutoff of 340 m/s, seed 42 first left one disk in chamber B at 1.678 µs. Another disk entered at 1.814 µs. The lone disk held 91.35% of the gas energy. Chamber A still held 29.92 times the energy needed for another crossing.
+Equal-mass disks move in a plane and collide elastically. At the opening between chambers, a disk can cross from A to B at or above a fixed speed cutoff. Only slower disks can cross from B to A. A blocked exit causes a bounce. The gate never changes a disk’s speed.
 
-#label[ENERGY DISTRIBUTION AFTER 2 µs]
-#image("shares.svg", width: 100%)
-#caption[Mean fractions of the total gas energy for six seeds per cutoff. Each run has 320 particles. The fastest disk in B is measured directly from its velocity.]
+The disk centers move in a 100~nm × 36~nm box divided into equal halves. The opening spans the middle 34% of the divider. Each disk has diameter 0.68~nm and mass $6.63352 times 10^(-26)$~kg.
 
-#data((1fr, 1fr, 1fr, 1fr, 1fr),
-  [*Cutoff*], [*Ever alone*], [*Rejoined¹*], [*Alone at end*], [*Mean $x$*],
+Each chamber started with 160 disks at 300~K. We tracked every transfer for 2~µs at each cutoff, using the same six random seeds (1–5 and 42). The opening example used seed 42 at 340~m/s.
+
+#label[WHERE THE ENERGY WAS AFTER 2 µs]
+#image("shares.svg", width: 100%, alt: "The mean energy share of all disks in B fell from 96.8% to 71.9% as the cutoff rose from 200 to 650 m/s.")
+#caption[Each bar averages six runs. In each run we identified the fastest disk in B at 2 µs and divided its kinetic energy by the total energy of the gas.]
+
+#data((1fr, 1.2fr, 1.1fr, 1.1fr, 1fr),
+  [*Cutoff*], [*Ever one in B*], [*Rejoined¹*], [*One at 2 µs*], [*Mean $x$*],
   [200 m/s], [0 / 6], [0 / 6], [0 / 6], [32.29],
   [340 m/s], [4 / 6], [4 / 6], [0 / 6], [28.94],
   [500 m/s], [6 / 6], [6 / 6], [3 / 6], [27.54],
   [650 m/s], [6 / 6], [6 / 6], [5 / 6], [26.59],
 )
-#caption[¹ Runs in which a second disk later joined a lone disk. $x$ is the total cold energy divided by the energy of one disk at the cutoff. The conjectured threshold is $x < 1$.]
+#caption[¹ Runs in which a second disk joined a lone disk in B at least once. The last column gives A’s mean energy at 2 µs in units of one disk’s energy at the cutoff speed.]
 
-*Every one of the 16 runs that reached a lone disk also left that state.* Across all 24 runs the minimum $x$ was 24.73. Raising the cutoff made a lone disk more common at this horizon, while the mean energy share of the entire hot chamber fell. At 650 m/s a lone disk at the endpoint held about 71–74% of the total energy.
-
-#note[
-  *Check a run yourself.* In the long-run CSV, look for $N_B=1$. At the default cutoff, multiply A’s count by its unrounded temperature in kelvin. If the product is less than 277.708 K, the chamber totals are fixed. A larger value leaves another crossing energetically possible.
-]
-
-#caption[Six seeds (1–5 and 42) were used at each cutoff. Across the 72 main runs, including smaller systems, all 16,981 successful transfers lowered the Lyapunov function. The 10 µs extensions are excluded from these counts.]
+*In all 16 runs that reached one disk in B, another disk later joined it.* Eight of those runs ended with one disk again. Across the 24 runs, A’s energy never fell below 24.73 cutoff units. The test requires less than one.
 
 #pagebreak()
-= A Lyapunov function for the gate
+= Why the energy test works
 
-Take a fixed speed cutoff $v_c$, disk mass $m$, and conserved total kinetic energy $E$. Write $epsilon = m v_c^2/2$ for one cutoff energy. In these units let
+Let $m$ be the mass of a disk and $v_c$ the speed cutoff. Use $epsilon = m v_c^2/2$ as the unit of energy. Write $E$ for the total kinetic energy, $E_A$ for the energy in A and $N_B$ for the number of disks in B. Define
 $ H = E / epsilon, quad x = E_A / epsilon, quad b = N_B, quad L = x + b. $
-Here A and B are fixed sides of the box. All configurations tested have $H>2$.
 
-== Why this quantity works
+In every run, the gas holds more than two cutoff energies ($H>2$). The total energy is constant, but the energy in A can rise when a slow disk returns from B.
 
-Elastic collisions within one side and reflections preserve both $x$ and $b$. A successful crossing carries energy $u epsilon$. The rule admits $u >= 1$ toward B and $u < 1$ toward A.
+== A quantity that cannot increase
 
-#data((1.6fr, 1fr, 1fr, 1.4fr),
-  [*Direction*], [*$Delta x$*], [*$Delta b$*], [*$Delta L$*],
-  [A to B], [$-u$], [$+1$], [$1-u <= 0$],
-  [B to A], [$+u$], [$-1$], [$u-1 < 0$],
+Suppose a disk crosses with energy $u epsilon$. A crossing changes both the energy in A and the number of disks in B. The gate rule determines the sign of their combined change.
+
+#data((1.5fr, 1fr, 1fr, 1fr, 1.5fr),
+  [*Direction*], [*Gate rule*], [*$Delta x$*], [*$Delta b$*], [*$Delta L$*],
+  [A to B], [$u >= 1$], [$-u$], [$+1$], [$1-u <= 0$],
+  [B to A], [$u < 1$], [$+u$], [$-1$], [$u-1 < 0$],
 )
 
-The energy of A alone can go up. Adding one cutoff energy per B disk pays exactly for the largest possible return from B. In fact, among $x+c b$ the rule requires $c <= 1$ on outward crossings and $c >= 1$ on returns arbitrarily close to the cutoff. Thus the coefficient is forced.
+A return adds less than one unit to $x$ and subtracts exactly one from $b$. Collisions within a chamber and reflections leave both quantities unchanged. Thus $L$ is a Lyapunov function, a quantity that never increases. A disk crossing from A at exactly the cutoff leaves $L$ unchanged.
 
-If $b=0$ then $L=H$. Otherwise $L>=1$. Along the sequence of successful transfers, $L$ converges and
-$ sum_(j=1)^k abs(u_j-1) = L_0 - L_k <= L_0-1. $
-Consequently infinitely many transfers would require their energies to approach the cutoff. Exact equality can occur on an outward crossing, so the decrease is weak in general.
+Why weight each disk in B by one? Suppose $x+c b$ must never increase. A crossing from A at the cutoff requires $c<=1$. A return arbitrarily close to the cutoff requires $c>=1$. Only $c=1$ works for every allowed crossing.
 
-== A certificate for the last transfer
+== When transfers must stop
 
 #note[
-  *Proposition.* For $H>2$, $L<2$ is equivalent to $b=1$ and $x<1$. Once this happens the populations and chamber energies remain fixed forever.
+  *Proposition.* If $H>2$, then $L<2$ holds exactly when $b=1$ and $x<1$. From then on, no disk can cross in either direction as long as the gate and cutoff stay fixed.
 ]
 
-*Proof.* An empty B gives $L=H>2$ and two or more disks in B give $L>=2$. Thus $L<2$ leaves precisely one disk and $x<1$. The converse follows by addition. Every cold disk has energy at most $x epsilon < epsilon$. The lone disk carries $(H-x) epsilon > epsilon$ and its speed is unchanged by the walls. Both directions are therefore blocked.
+*Proof.* If B is empty, $L=H>2$. If B holds two or more disks, $L>=2$. For the remaining case $b=1$, $L=x+1$, so $L<2$ exactly when $x<1$. Each disk in A then has energy at most $x epsilon < epsilon$. The lone disk in B has energy $(H-x) epsilon > epsilon$. With no collision partner, it keeps its speed through every wall reflection. Neither side can send a disk across.
 
-Two qualifications matter. At $x=1$, one disk could carry the entire budget and meet the inclusive cutoff. And if $b>=2$, a slow disk can return and raise $x$ back above one. An absorbing state fixes chamber totals, while disks continue moving.
+The strict inequality matters. At $x=1$, a single disk could carry all of A’s energy and meet the cutoff. If B holds several disks, a slow disk can return and raise A’s energy above the cutoff even when $x$ was initially below one.
 
-== What monotonicity leaves open
+== What remains possible
 
-For any positive margin $delta$, at most $(L_0-1)/delta$ transfers can have $abs(u-1) >= delta$. But smaller and smaller decreases could have a finite sum, and the system could stop making transfers for geometric reasons. A proof of convergence to the absorbing region needs information about which gate encounters actually occur.
+Since $L>=1$ and never increases, it converges. After $k$ transfers with energies $u_j epsilon$, its value $L_k$ satisfies
+$ sum_(j=1)^k abs(u_j-1) = L_0 - L_k <= L_0-1. $
+For any $delta>0$, at most $(L_0-1)/delta$ transfers can have $abs(u_j-1)>=delta$. Infinitely many transfers would therefore require their energies to approach the cutoff. This bound alone cannot rule out that possibility.
 
 #pagebreak()
-= How speed changes the result
+= What the simulations show
 
-At fixed temperature, a higher cutoff raises the energy required to leave A quadratically. In this planar model $E_A=N_A k_B T_A$. With one disk left in B, the test is
-$ T_A < (m v_c^2) / (2 (N-1) k_B), quad E_B / E > 1-1/H. $
-For 320 disks at 300 K and 340 m/s this means *below 0.871 K in A* and *over 99.71% of all energy in the lone disk*. The corresponding cold temperature boundaries at 200, 500 and 650 m/s are 0.301, 1.883 and 3.182 K.
+In two dimensions, $E_A=N_A k_B T_A$, where $T_A$ is A’s kinetic temperature and $k_B$ is Boltzmann’s constant. When B holds just one of the $N$ disks, we can test $x<1$ using either A’s temperature or B’s share of the energy.
+$ T_A < (m v_c^2) / (2 (N-1) k_B) quad "or, equivalently," quad E_B / E > 1-1/H. $
 
-#label[DEFAULT SEED 42  /  340 m/s  /  320 DISKS]
-#image("trajectory.svg", width: 100%)
-#caption[The curves follow every transfer from 1 to 10 µs. A return raises the blue curve and lowers the purple one. At 10 µs one disk held 92.86% of the energy, but A still held 24.68 cutoff units.]
+For 320 disks starting at 300 K with a 340~m/s cutoff, the test requires A’s temperature to fall below about *0.87056 K*, or B’s share to exceed about *99.71072%*. At 200, 500 and 650~m/s, the corresponding temperatures are 0.301, 1.883 and 3.182 K, rounded to three decimal places.
 
-== Smaller systems can cross the boundary
+#label[SEED 42  /  340 m/s  /  320 DISKS]
+#image("trajectory.svg", width: 100%, alt: "Eight visits to one disk in B between 1 and 10 microseconds. A’s energy sometimes rises while L falls.")
+#caption[Each step marks a transfer. When a disk returns to A, the blue curve rises and the purple curve falls. The upper graph shows eight intervals with one disk in B. Seven ended when a second disk arrived.]
+
+At 10 µs the lone disk held 92.86% of the gas energy. A still held 24.68 cutoff units, so the test could not establish permanent isolation. In the long-run lab, select *Research columns* to export the verdict at each sample. The test uses unrounded data.
+
+== Smaller systems reached permanent isolation
 
 #data((1fr,1fr,1fr,1fr,1fr),
   [*Disks*], [*200 m/s*], [*340 m/s*], [*500 m/s*], [*650 m/s*],
   [8], [3 / 6], [3 / 6], [5 / 6], [5 / 6],
   [16], [1 / 6], [0 / 6], [0 / 6], [2 / 6],
 )
-#caption[Runs reaching $L<2$ by 20 µs, using the same box, initial temperature and seeds. The smaller systems also change density, collision rate and total energy.]
+#caption[Runs reaching $L<2$ by 20 µs. The box, starting temperature and seeds were the same as on page 1. Each run lasted ten times as long. Changing the disk count also changes density and total energy.]
 
-All 48 smaller runs ended with a single disk in B. Only 19 had the certificate. The other 29 outcomes are unresolved. No crossing followed a certified state within observation.
+All 48 smaller runs ended with one disk in B. Only 19 met the sufficient condition. None of those 19 had a later transfer. The other 29 outcomes remain unresolved.
 
-== Two other meanings of speed
+Across the 72 main runs, all 16,981 transfers lowered $L$, even though 10,500 raised A’s energy. These counts exclude the four 10 µs extensions of seed 42.
 
-Full, 10× and Max playback produced identical disk states at five matched simulation times for seeds 1, 3 and 42. Doubling *all* initial speeds and the cutoff together instead left the paths unchanged at half the simulated time. This follows because straight flights take half as long, the collision map is linear in velocity for fixed contact geometry, and the gate comparisons are unchanged. The tests checked this symmetry at 300 and 600 m/s.
+#caption[#link("https://github.com/BarbaricInsectivore/AI-Maxwell-Demon-Simulation/tree/main/research/demon-limit")[Data, code and reproduction instructions] #h(1fr) © 2026 BarbaricInsectivore · #link("https://creativecommons.org/licenses/by/4.0/")[CC BY 4.0]]
 
 #pagebreak()
-= Will the system always get there?
+= Is permanent isolation inevitable?
 
-The Lyapunov inequality alone cannot guarantee arrival. For example, arrange ten disks in each of sixteen horizontal rows per chamber, with all rows outside the aperture and separated by more than one diameter. Give every disk purely horizontal motion. Head-on impacts exchange horizontal speeds, and wall bounces preserve the rows. No disk can reach the opening. This exceptional initial state can have exactly the same populations and kinetic temperatures as the standard start.
+*No.* Place ten disks in each of sixteen horizontal rows per chamber. Keep the rows outside the opening and more than one diameter apart. Give every disk horizontal motion only. Head-on collisions exchange horizontal velocities and the walls reverse them. No disk can reach the opening, even with the usual starting counts and temperatures.
 
-== A convergence theorem with extra mixing
+This leaves open whether a randomly prepared gas reaches isolation with probability one. We can prove more by replacing disk trajectories with random energy splits.
 
-Consider an auxiliary chain of gate attempts. At each attempt choose A or B fairly. Skip an empty side. Redistribute the chosen side’s energy uniformly over the simplex of nonnegative disk energies with that sum. Test one uniformly chosen disk and apply the speed rule with a clear exit. All draws are fresh. These assumptions replace the actual approach to the aperture.
+== A randomized model of gate attempts
 
-*Claim.* For $H>2$ and the tested initial states this chain reaches $L<2$ almost surely.
+Choose A or B with equal probability. Skip an empty side. Otherwise split its energy uniformly among all nonnegative allocations with the same sum. Pick a disk on that side uniformly and apply the gate rule with a clear exit. Repeat with independent draws.
 
-*Proof.* If $b>=2$ and B holds $y$ energy units, the probability that a nominated B disk holds at most half a unit is one for $y<=1/2$. Otherwise it is
+*Claim.* For the initial populations and energies tested here, the process reaches $L<2$ almost surely (with probability one), yet the mean number of attempts is infinite.
+
+*Energy splits.* For $n>=2$ disks sharing $y>0$ units, the probability that a chosen disk has at least $s$ units, for $0<=s<=y$, is $(1-s/y)^(n-1)$. Reserving $s$ for that disk leaves $y-s$ to divide. The set of possible splits is an $(n-1)$-dimensional simplex, so its volume scales by $(1-s/y)^(n-1)$.
+
+*Why B eventually holds one disk.* Let B hold $y$ units and $b>=2$ disks. If $y<=1/2$, every disk has at most half a unit. Otherwise the probability that a chosen B disk has at most half a unit is
 $ 1-(1-1/(2y))^(b-1) >= 1/(2H). $
-The complement follows by translating one coordinate of the simplex by half a unit and scaling the remaining simplex volume. Including the choice of B, the probability of losing at least half a unit of $L$ is at least $1/(4H)$. Summing the expected decrease over attempts bounds the expected number of attempts with $b>=2$ by $8H(L_0-1)$. Hence there are almost surely only finitely many such attempts.
+Such a disk returns to A, lowering $L$ by at least half a unit. Including the chance of choosing B, the expected drop per attempt with $b>=2$ is at least $1/(8H)$. Since $L$ can drop by at most $L_0-1$ in total, the expected number of such attempts is at most $8H(L_0-1)$. Almost surely, only finitely many occur.
 
-At $b=0$, an outward transfer has positive probability and repeated trials eventually produce one. The chain cannot return to zero, because that would restore $L=H$ after a strictly decreasing reverse crossing. Thus eventually $b=1$ permanently. If $x>1$, repeated attempts from A have a fixed positive success probability, contradicting permanence almost surely. Exact $x=1$ has probability zero here by continuity of the energy splits entering $b=1$ from two or zero. This proves the claim.
+If B empties, A holds $H>2$ units. Repeated attempts then send a disk to B with probability one. B cannot empty a second time. That would restore $L=H$ despite a strict decrease on the last return. Hence $b=1$ eventually persists.
 
-== Why the last step can take so long
+If $x>1$, repeated draws from A would almost surely send another disk across. Even with 319 disks in A and $x=10$, the chance per draw from A is positive ($0.9^318 approx 2.81 times 10^(-15)$). Entering $b=1$ at exactly $x=1$ has probability zero since the transferred energy has a continuous distribution. Thus eventually $x<1$ and $b=1$ almost surely.
 
-With $a$ cold disks and $x>1$, the same simplex argument gives a nominated disk probability $(1-1/x)^(a-1)$ of meeting the cutoff. For $a=319$ and $x=10$ this is about $2.9 times 10^(-15)$. The actual billiard has correlated impacts and speed-dependent encounter rates. This probability alone cannot predict its timing.
+== Why the mean waiting time is infinite
 
-*In the auxiliary chain the mean absorption time is infinite.* To see why, first send one disk from A leaving $0<x<0.05$, then send disks back until $b=2$ with $0.1<x<0.2$. This has positive probability because $H/2>1.05$ in every test and the small returns can be chosen in open intervals. With two disks in B, a proposed energy is uniform on $[0,H-x]$, so the resulting $b=1$ state has density bounded below near $x=1+delta$ for small positive $delta$. B is then too fast to return. The mean wait for the next transfer is $2((1+delta)/delta)^(N-2)$ attempts, whose integral near zero diverges. This concerns the randomized chain only. Almost-sure convergence for the actual gate remains unproved.
+Since A starts with $H/2>1.05$, its first transfer can leave $0<x<0.05$. A sequence of small returns can then leave two disks in B and $0.1<x<0.2$. Each step allows an open interval of energies, so this sequence has positive probability. A chosen B disk now has uniform energy on $[0,H-x]$. A return can leave $b=1$ and $x=1+delta$ with density bounded away from zero for small $delta>0$.
+
+B’s disk is then too fast to return. With $N-1$ disks in A and a one-half chance of choosing A, the mean wait for the next crossing is $2((1+delta)/delta)^(N-2)$ attempts. Integrating near zero gives an infinite mean even for this one wait. This result concerns only the randomized model.

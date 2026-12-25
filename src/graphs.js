@@ -5,23 +5,23 @@ export const quantities = {
   temperature: {
     title: 'Temperature', unit: 'K', minSpan: 100,
     data: s => [s.a.temperature, s.b.temperature],
-    note: 'The kinetic temperature of each chamber is U / (NkB). A particle carries its kinetic energy across the gate. Sending faster particles right and slower particles left separates the temperatures.'
+    note: 'Temperature measures the mean kinetic energy per disk divided by Boltzmann’s constant. A few energetic disks can give a nearly empty chamber a very high temperature. Check the population graph alongside this one.'
   },
   pressure: {
     title: 'Pressure', unit: 'kPa', minSpan: 10,
     data: s => [s.a.pressure / 1000, s.b.pressure / 1000],
-    note: 'Each curve shows kinetic pressure, U / V, using the energy and volume of that chamber. Here V is the accessible area times a nominal 10 nm thickness. The ideal gas check separates the effect of finite disk size from the wall measurement.'
+    note: 'Each curve shows the chamber’s kinetic energy divided by its volume. The calculation uses a nominal thickness of 10 nm. The ideal gas check separately measures pressure from wall impacts.'
   },
   freeEnergy: {
     title: 'Free energy', unit: 'zJ', minSpan: 10,
     data: s => [s.freeEnergy * 1e21],
-    note: 'The change in gas free energy relative to the 300 K environment is ΔU − T₀ΔSgas. Sorting lowers the estimated gas entropy, storing free energy even though the gas gains no energy. One zeptojoule (zJ) is 10⁻²¹ J.'
+    note: 'This curve shows the change in gas free energy since reset, using the 300 K bath as a reference. Sorting can lower the estimated entropy and increase free energy while the total kinetic energy stays fixed. One zeptojoule (zJ) is 10⁻²¹ J.'
   },
   entropy: {
     title: 'Entropy change', unit: 'kB', minSpan: 10,
     data: s => [s.gasEntropy, s.bathEntropy, s.netEntropy],
     labels: ['Gas', 'Bath', 'Total'],
-    note: 'The gas estimate uses each chamber’s density and kinetic temperature. The bath receives the heat of erasing a one-bit register at each decision. A single trajectory can fluctuate. See the second law check for an ensemble test.'
+    note: 'The gas estimate uses each chamber’s density and temperature. The bath gains entropy from each memory reset. The total is the sum of these changes since reset. The second-law check compares results across multiple runs.'
   },
   energy: {
     title: 'Internal energy', unit: 'zJ', minSpan: 100,
@@ -29,9 +29,9 @@ export const quantities = {
     note: 'The sum of the particle kinetic energies is constant. Individual chamber energies can change as particles carry energy through the opening.'
   },
   population: {
-    title: 'Population', unit: 'atoms', minSpan: 10,
+    title: 'Population', unit: 'disks', minSpan: 10,
     data: s => [s.a.n, s.b.n],
-    note: 'The total stays at 320. Because a faster atom encounters the gate more often, the two particle currents need not balance at the chosen speed threshold.'
+    note: 'The two counts always add up to 320. Changing the cutoff changes which disks can cross. If more disks enter one chamber than leave it, its population rises.'
   }
 }
 

@@ -3,8 +3,8 @@ const worker = new Worker(new URL('./runner.js', import.meta.url), { type: 'modu
 const series = new Float64Array(4097 * 5)
 let length = 0
 
-// Only repaint when there are new data. One path per chamber and no
-// per-particle or per-sample DOM objects, including on the longest runs.
+// Each chart draws one path per chamber without creating DOM elements
+// for individual particles or samples.
 function chart(canvas, column) {
   if (!length) return
   const w = canvas.clientWidth, h = canvas.clientHeight
@@ -120,7 +120,7 @@ worker.onmessage = ({ data }) => {
   $('reason').textContent = certified == null ? 'Select Demon to test a fixed speed cutoff.'
     : certified ? 'The lone disk stays isolated while the gate and threshold remain unchanged.'
     : nb !== 1 ? 'The test requires exactly one disk in B and less than one cutoff energy in A.'
-    : 'One disk remains in B. A’s energy has yet to fall safely below one cutoff energy.'
+    : 'One disk is alone in B, but A’s energy is too high or too close to the cutoff to confirm isolation.'
   $('few').hidden = Math.min(na, nb) >= 10
   $('interval').textContent = 'Sample interval · ' + data.stride/1000 + ' ns'
   $('status').textContent = data.finished ? 'Finished' : data.playing ? 'Running' : 'Paused'

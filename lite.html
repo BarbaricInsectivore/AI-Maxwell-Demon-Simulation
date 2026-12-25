@@ -86,21 +86,22 @@
       <p id="reason"></p>
       <details>
         <summary>Why this test works</summary>
-        <p>One cutoff energy is the energy a disk needs to pass from A to B. Add the number of disks in B to A’s energy in cutoff units to get L. At a fixed Demon threshold, L can only stay constant or decrease.</p>
-        <p>In this experiment, L below 2 means one fast disk is alone in B and A has too little energy to send another. The result holds while the gate and cutoff stay fixed. The test uses unrounded readings with a small numerical margin. An uncertified state may still persist.</p>
+        <p>One cutoff energy is the kinetic energy of a disk moving at the threshold speed. Divide A’s total energy by that amount and add the number of disks in B to get L. At a fixed Demon threshold, L can only stay constant or decrease.</p>
+        <p>In this experiment, L below 2 means one fast disk is alone in B and A has too little energy to send another. The lone disk has no collision partner to slow it down. It stays alone while the gate and cutoff remain fixed.</p>
+        <p>The test uses unrounded readings with a small margin for numerical error. “Isolation unconfirmed” means the test cannot tell whether another disk will cross.</p>
       </details>
     </section>
-    <p id="few" hidden>One chamber has fewer than ten disks. Its temperature reports the mean kinetic energy of those disks and can fluctuate sharply. An empty chamber has no temperature.</p>
+    <p id="few" hidden>One chamber has fewer than ten disks. Its temperature is proportional to the mean kinetic energy per disk and can fluctuate sharply. An empty chamber has no temperature.</p>
     <footer>
       <p id="interval">Sample interval · 0.1 ns</p>
-      <p>10× advances 0.4 ns per second. Max runs as fast as possible.</p>
+      <p>10× targets 0.4 ns per second. Max runs as fast as possible.</p>
     </footer>
     <details>
       <summary>How long runs work</summary>
-      <p>The simulation uses the full lab’s 320 elastic disks and starts at 300 K. In Demon mode fast disks can pass to B and slow disks to A. Select the same seed and threshold to repeat a run.</p>
-      <p>Use the log scale to compare widely separated temperatures. The clock and four readings are sampled every 0.1 ns. At 4,096 samples, the interval doubles and every other point is kept. Each collision is still resolved. The CSV includes the retained samples and current state.</p>
-      <p>Choose Research columns to include the seed, gate settings, energy share and isolation test. This adds a row at each gate change. Settings apply from that time forward. Only compare L within a stretch of unchanged Demon settings.</p>
-      <p>Set a stop time before choosing Max for a fixed-duration run. For unattended experiments, use the command-line runner described in the project README. Browsers can suspend background tabs.</p>
+      <p>Both chambers start at 300 K with 160 disks each. In Demon mode, disks at or above the speed threshold can cross from A to B. Slower disks can cross from B to A. To repeat a run, use the same seed, gate settings and timing of any changes.</p>
+      <p>Use the log scale to compare widely separated temperatures. The initial sampling interval is 0.1 ns. When the buffer fills, the lab keeps every other sample and doubles the interval. Each collision is still resolved. The CSV includes the retained samples and current state.</p>
+      <p>Choose Research columns to include the seed, gate settings, energy share and isolation test. The export includes a row at each gate change. Settings apply from that time forward. Only compare L within a stretch of unchanged Demon settings.</p>
+      <p>For a fixed duration, set the stop time, select Max and press Reset. For unattended experiments, use the command-line runner described in the project README. Browsers can suspend background tabs.</p>
     </details>
   </main>
 </body>

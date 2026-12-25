@@ -18,7 +18,7 @@ function mean(values) {
 }
 
 // Same independent experiments in the browser, CLI and automated tests.
-// Each trial starts at equilibrium with its own seed, separate from the UI.
+// Each trial starts with equal populations and temperatures, independent of the UI.
 export async function verify(betweenTrials = () => {}) {
   const sweep = []
   let maxDrift = 0

@@ -12,8 +12,8 @@ export function validSettings({ mode, threshold, seed, limit }) {
     (limit === Infinity || (Number.isInteger(limit) && limit >= 1 && limit <= 1e10))
 }
 
-// Use unrounded kinetic temperatures. Only a fixed demon gate obeys the
-// Lyapunov inequality. Leave a numerical margin at the strict boundaries.
+// Use unrounded kinetic temperatures. The isolation test assumes
+// Demon mode with a fixed cutoff. Leave a numerical margin at the strict boundaries.
 export function isolation(row, { mode, threshold }) {
   const a = row[3] ? row[3] * row[1] : 0
   const b = row[4] ? row[4] * row[2] : 0
