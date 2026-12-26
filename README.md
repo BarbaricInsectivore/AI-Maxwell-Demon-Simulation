@@ -28,7 +28,7 @@ Choose either a local server or an offline build. Both use local assets and requ
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-On Windows, use `py -3` in place of `python3` if needed. Open [the full lab](http://127.0.0.1:8000/) or [the long-run version](http://127.0.0.1:8000/lite.html).
+On Windows, use `py -3` in place of `python3` if needed. Open [the full lab](https://barbaricinsectivore.github.io/AI-Maxwell-Demon-Simulation/) or [the long-run version](http://127.0.0.1:8000/lite.html).
 
 **Offline build.** Run `node scripts/build.js` with Node.js 22 or newer. Open either generated HTML file directly.
 
