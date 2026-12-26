@@ -38,7 +38,7 @@ Select **Research columns** before exporting to include [gate settings, energy a
 
 </details>
 
-## Can one disk stay alone in chamber B?
+## Will one disk stay alone in chamber B?
 
 In one 10-microsecond experiment, B held a single disk eight times. Seven times, another disk joined it. The experiment ended during the eighth stretch.
 

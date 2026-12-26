@@ -1,4 +1,4 @@
-#set document(author: "BarbaricInsectivore", date: none, title: "When can one hot particle stay alone?")
+#set document(author: "BarbaricInsectivore", date: none, title: "When will one hot particle stay alone?")
 #let ink = rgb("#17213c")
 #let muted = rgb("#495775")
 #let violet = rgb("#5939ba")
@@ -32,7 +32,7 @@
     inset: (x: 8pt, y: 6pt), stroke: (top: none, left: none, right: none, bottom: .55pt + rule), ..args)
 }
 
-= When can one hot particle stay alone?
+= When will one hot particle stay alone?
 
 After 1.678 microseconds (µs) of simulated time, chamber B held just one disk. That disk carried 91.35% of the energy of all 320 disks. Just 136 nanoseconds later, a second disk entered from chamber A. How much energy would guarantee that the first disk stays alone?
 

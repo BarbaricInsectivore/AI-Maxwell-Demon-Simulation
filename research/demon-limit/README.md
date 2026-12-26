@@ -1,4 +1,4 @@
-# When can one hot particle stay alone?
+# When will one hot particle stay alone?
 
 [Read the four-page mathematical note](limit.pdf) · [Typst source](limit.typ) · [Summary CSV](summary.csv)
 
