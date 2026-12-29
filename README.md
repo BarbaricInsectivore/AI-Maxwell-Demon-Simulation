@@ -1,6 +1,6 @@
 # Maxwell’s Demon
 
-**[Open the simulation](https://barbaricinsectivore.github.io/AI-Maxwell-Demon-Simulation/)** · [Open the long-run version](https://barbaricinsectivore.github.io/AI-Maxwell-Demon-Simulation/lite.html)
+**[Open the simulation](https://barbaricinsectivore.github.io/AI-Maxwell-Demon-Simulation/)** · [Open the long-run version](https://barbaricinsectivore.github.io/AI-Maxwell-Demon-Simulation/lite.html) · [Read the four-page paper (PDF)](research/demon-limit/limit.pdf)
 
 Both versions run in your browser.
 
